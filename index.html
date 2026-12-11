@@ -534,6 +534,8 @@ h4.sub::before{content:'';width:4px;height:14px;border-radius:3px;background:var
 .psl .neg{color:var(--neg)}
 .ajbox{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--warn) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line))}
 .ajbox .eyebrow{display:inline-flex;align-items:center;gap:6px;color:var(--warn)}
+.ajbox p{margin:0}.ajbox .ajl{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}.ajbox:empty{display:none}
+button.lnk{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-size:inherit;cursor:pointer;text-decoration:underline;display:inline}
 .aj{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .aj p{margin:0;font-size:13.5px;line-height:1.45}
 .aj .btn{flex:none}
@@ -867,7 +869,7 @@ const DEF={
   dolarRef:'mep'
 };
 const COLS=['movs','tareas','notas','turnos','fijos','facturas','papeles','vehiculos','servicios','archivos','habitos'];
-const COLMAP={cambio:'movs',reparto:'movs',pase:'movs',habito:'habitos',mov:'movs',ajmov:'movs',archivo:'archivos',tarea:'tareas',nota:'notas',turno:'turnos',fijo:'fijos',factura:'facturas',papel:'papeles',vehiculo:'vehiculos',servicio:'servicios'};
+const COLMAP={canje:'movs',cambio:'movs',reparto:'movs',pase:'movs',habito:'habitos',mov:'movs',ajmov:'movs',archivo:'archivos',tarea:'tareas',nota:'notas',turno:'turnos',fijo:'fijos',factura:'facturas',papel:'papeles',vehiculo:'vehiculos',servicio:'servicios'};
 const TITLES={inicio:'Inicio',finanzas:'Plata',resumen:'Resumen',tareas:'Tareas',agenda:'Agenda',notas:'Notas',impuestos:'Impuestos',papeles:'Papeles',auto:'Auto',claves:'Claves',ajustes:'Ajustes'};
 const NAVIC={inicio:'home',finanzas:'wallet',resumen:'chart',tareas:'check',agenda:'cal',notas:'note',impuestos:'receipt',papeles:'idcard',auto:'car',claves:'key',ajustes:'gear'};
 const MAS=['resumen','agenda','notas','impuestos','papeles','auto','claves','ajustes'];
@@ -894,7 +896,7 @@ function undoRec(col,id,data){if(undoMudo||!UNDO_COLS.has(col))return;
 function renderUndo(){const b=$('#b-undo');if(b)b.hidden=!UNDO.length}
 function undoTexto(e){const op=e.ops[0],d=op.now||op.prev||{};const verbo=!op.prev?'Cargaste':!op.now?'Borraste':'Cambiaste';
   let que='';switch(op.col){
-    case'movs':que=d.tipo==='reparto'?'reparto obra / personal':d.pase?`pase ${money(d.monto,d.moneda)} (${fondoN(d.fondo).toLowerCase()} → ${fondoN(d.fondoDest).toLowerCase()})`:d.tipo==='ajuste'?`ajuste de ${d.cuenta||'saldo'}`:`${d.tipo==='ingreso'?'ingreso':d.tipo==='transf'?'transferencia':'gasto'} ${money(d.monto,d.moneda)}${d.desc?' · '+d.desc:d.categoria?' · '+d.categoria:''}`;break;
+    case'movs':que=d.tipo==='reparto'?(d.canje?'intercambio con obra':'reparto obra / personal'):d.pase?`pase ${money(d.monto,d.moneda)} (${fondoN(d.fondo).toLowerCase()} → ${fondoN(d.fondoDest).toLowerCase()})`:d.tipo==='ajuste'?`ajuste de ${d.cuenta||'saldo'}`:`${d.tipo==='ingreso'?'ingreso':d.tipo==='transf'?'transferencia':'gasto'} ${money(d.monto,d.moneda)}${d.desc?' · '+d.desc:d.categoria?' · '+d.categoria:''}`;break;
     case'tareas':que=`tarea “${d.titulo||''}”`;break;case'notas':que=`nota “${d.titulo||'sin título'}”`;break;case'turnos':que=`turno “${d.titulo||''}”`;break;
     case'fijos':que=`pago fijo ${d.nombre||''}`;break;case'facturas':que=`factura ${money(d.total||0)}`;break;case'papeles':que=`vencimiento ${d.nombre||''}`;break;
     case'vehiculos':que=`auto ${d.nombre||''}`;break;case'servicios':que=`service ${d.tipo||''}`;break;
@@ -1145,6 +1147,8 @@ function evRow(e){
   <button class="rb" data-edit="turno" data-id="${e.id}"><span class="rt">${esc(e.titulo)}</span><span class="rm"><span>${fechaRel(e.fecha)}${e.hora?' · '+esc(e.hora):''}</span>${e.lugar?`<span>${esc(e.lugar)}</span>`:''}${e.tipo?`<span>${esc(e.tipo)}</span>`:''}${exTag(e)}</span></button></li>`;
 }
 function movRow(x){
+  if(x.tipo==='reparto'&&x.canje){const u=x.dir==='p';return`<li class="row mov"><button class="rb" data-edit="canje" data-id="${x.id}"><span class="cico" style="--cc:#F59E0B">${ic('swap',16)}</span>
+  <span class="txt"><span class="rt">${esc(x.desc||'Intercambio con obra')}</span><span class="rm"><span>${u?`Diste ${money0(x.ars)} a obra`:`Diste ${usd0(x.usd)} a obra`}</span><span>${u?`te llevaste ${usd0(x.usd)}`:`te llevaste ${money0(x.ars)}`}</span>${+x.tc?`<span>a ${money0(+x.tc)}</span>`:''}</span></span><span class="amt muted">${ic('swap',15)}</span></button></li>`}
   if(x.tipo==='reparto'){const f=(v,mo)=>mo==='USD'?usd0(v):money0(v);return`<li class="row mov"><button class="rb" data-edit="reparto" data-id="${x.id}"><span class="cico" style="--cc:#F59E0B">${ic('swap',16)}</span>
   <span class="txt"><span class="rt">${esc(x.desc||'Reparto obra / personal')}</span><span class="rm">${(x.cambios||[]).map(c=>`<span>${esc(c.cuenta)}: obra ${+c.obra>0?'+':''}${f(+c.obra,c.moneda)}</span>`).join('')}</span></span><span class="amt muted">${ic('swap',15)}</span></button></li>`}
   if(x.pase)return`<li class="row mov"><button class="rb" data-edit="pase" data-id="${x.id}"><span class="cico" style="--cc:var(--c-plata)">${ic('swap',16)}</span>
@@ -1461,7 +1465,7 @@ function tabFondos(){const F=fondoSaldos(),m=S.mes;const z={ARS:0,USD:0,ing:{ARS
   ${ajBox()}
   ${hayObra()?`<h4 class="sub">Por cuenta</h4><ul class="plist">${S.cfg.cuentas.filter(c=>!esTarjeta(c)&&(Math.round((((F[FOBRA]||{}).ctas||{})[c]||{}).ARS||0)||Math.round((((F[FOBRA]||{}).ctas||{})[c]||{}).USD||0))).map(c=>`<li class="prow"><span class="pico">${ic(icoCuenta(c,false),17)}</span><span class="pn">${esc(c)}${splitCta(c,F)}</span></li>`).join('')}</ul>`:''}
   <div class="toolbar"><button class="btn sm" data-new="mov" data-tipo="ingreso" data-fondo="${FOBRA}">${ic('arrowup',14)}Cobro de obra</button><button class="btn sm" data-new="mov" data-tipo="gasto" data-fondo="${FOBRA}">${ic('arrowdn',14)}Gasto de obra</button><button class="btn sm" data-new="cambio" data-fondo="${FOBRA}">${ic('swap',14)}Cambiar dólares de obra</button></div>
-  <div class="toolbar"><button class="btn sm" data-new="pase" data-fondo="${FMIO}" data-fdest="${FOBRA}">${ic('swap',14)}Separar plata para obra</button><button class="btn sm" data-new="pase" data-fondo="${FOBRA}" data-fdest="${FMIO}">${ic('swap',14)}Retirar ganancia</button></div>
+  <div class="toolbar"><button class="btn sm pri" data-new="canje">${ic('swap',14)}Intercambiar con obra</button><button class="btn sm" data-new="pase" data-fondo="${FMIO}" data-fdest="${FOBRA}">${ic('swap',14)}Separar plata para obra</button><button class="btn sm" data-new="pase" data-fondo="${FOBRA}" data-fdest="${FMIO}">${ic('swap',14)}Retirar ganancia</button></div>
   ${hayObra()?'':`<div class="empty"><p>Para empezar, tocá <b>Separar plata para obra</b> y poné cuánta de la plata que tenés hoy es de obra y en qué cuenta está. Desde ahí cada cobro y gasto de obra se lleva aparte.</p></div>`}
   <h4 class="sub">Obra en ${mesNombre(m)}</h4>
   <div class="fk"><span>Cobrado <b class="pos">${money0(ci)}</b>${ciu?` y <b class="pos">${usd0(ciu)}</b>`:''}</span><span>Gastado <b>${money0(cg)}</b></span><span>Resultado <b class="${ci-cg<0?'neg':'pos'}">${ci-cg<0?'− ':''}${money0(Math.abs(ci-cg))}</b></span></div>
@@ -2134,11 +2138,23 @@ const FORM={
  menu:()=>`<h2>Agregar</h2><div class="menu">
   ${smp?`<button class="wide" data-act="ai">${ic('spark',20)}Escribir o dictar</button>`:''}
   <button data-new="mov" data-tipo="gasto" style="--sc:var(--neg)">${ic('down',22)}Gasto</button><button data-new="mov" data-tipo="ingreso" style="--sc:var(--pos)">${ic('up',22)}Ingreso</button>
-  <button data-new="mov" data-tipo="transf" style="--sc:var(--c-plata)">${ic('swap',22)}Transferir</button><button data-new="tarea" style="--sc:var(--c-tareas)">${ic('check',22)}Tarea</button>
+  <button data-new="mov" data-tipo="transf" style="--sc:var(--c-plata)">${ic('swap',22)}Transferir</button>${hayObra()?`<button data-new="canje" style="--sc:#F59E0B">${ic('swap',22)}Personal ↔ Obra</button>`:''}<button data-new="tarea" style="--sc:var(--c-tareas)">${ic('check',22)}Tarea</button>
   <button data-new="turno" style="--sc:var(--c-agenda)">${ic('cal',22)}Turno</button><button data-new="nota" style="--sc:var(--c-notas)">${ic('note',22)}Nota</button>
   <button data-new="factura" style="--sc:var(--c-impuestos)">${ic('receipt',22)}Factura</button><button data-new="fijo" style="--sc:var(--neg)">${ic('rep',22)}Pago fijo</button>
   <button data-new="papel" style="--sc:var(--c-papeles)">${ic('idcard',22)}Vencimiento</button><button data-new="servicio" style="--sc:var(--c-auto)">${ic('car',22)}Service</button>
   <button data-new="clave" style="--sc:var(--c-claves)">${ic('key',22)}Clave</button></div>`,
+ canje:x=>{const C=S.cfg.cuentas.filter(c=>!esTarjeta(c)),co=cuentaObra()||C.find(esEfe)||C[0],dp=x.dir==='p';
+  const cu=x.id?((x.cambios||[]).find(c=>c.moneda==='USD')||{}).cuenta:co,cp=x.id?((x.cambios||[]).find(c=>(c.moneda||'ARS')==='ARS')||{}).cuenta:co;
+  return`<h2>${x.id?'Editar intercambio':'Intercambiar con obra'}</h2>
+  <p class="hint">Cambia de quién es la plata, sin cambiar dólares ni moverla de lugar: le das a obra una moneda y te quedás con la otra. No cuenta como ingreso ni como gasto.</p>
+  <div class="seg"><label><input type="radio" name="f-kdir" value="u" ${dp?'':'checked'}><span>Le doy dólares</span></label><label><input type="radio" name="f-kdir" value="p" ${dp?'checked':''}><span>Le doy pesos</span></label></div>
+  <div class="two">${fld('Dólares',`<input class="inp big" id="f-ku" inputmode="decimal" placeholder="0" value="${x.usd?nf.format(x.usd):''}" autofocus>`)}${fld('Cotización',`<input class="inp big" id="f-ktc" inputmode="decimal" placeholder="Ej: 1.450" value="${x.tc?nf.format(x.tc):''}">`)}</div>
+  <div class="chips" id="f-kchips"></div>
+  ${fld('Pesos',`<input class="inp big" id="f-kp" inputmode="decimal" placeholder="0" value="${x.ars?nf.format(x.ars):''}">`)}
+  <div class="two">${fld('Dólares en',`<select class="inp" id="f-kcu">${opts(C,cu||co)}</select>`)}${fld('Pesos en',`<select class="inp" id="f-kcp">${opts(C,cp||co)}</select>`)}</div>
+  <div class="ajbox" id="f-kh"></div>
+  <div class="two">${fld('Descripción (opcional)',`<input class="inp" id="f-kdesc" value="${esc(x.desc||'')}" placeholder="Ej: Mis dólares a obra, pesos para mí">`)}${fld('Fecha',`<input class="inp" type="date" id="f-kfecha" value="${esc(x.fecha||HOY())}">`)}</div>
+  ${x.id?'':`<p class="hint">¿Querés pasar plata sin intercambiar? <button type="button" class="lnk" data-new="pase" data-fondo="${FMIO}" data-fdest="${FOBRA}">De personal a obra</button> · <button type="button" class="lnk" data-new="pase" data-fondo="${FOBRA}" data-fdest="${FMIO}">De obra a personal</button></p>`}`},
  reparto:x=>{const f=(v,mo)=>mo==='USD'?usd0(v):money0(v);return`<h2>Reparto obra / personal</h2><p class="hint">Un solo movimiento que cambió de quién es la plata en cada cuenta, sin mover plata. Si lo borrás, todo vuelve a como estaba.</p><ul class="list">${(x.cambios||[]).map(c=>`<li class="row"><span class="rt" style="flex:1">${esc(c.cuenta)}</span><span class="small">Obra ${+c.obra>0?'+':''}${f(+c.obra,c.moneda)} · Personal ${-c.obra>0?'+':''}${f(-c.obra,c.moneda)}</span></li>`).join('')}</ul><p class="muted small">${fechaDM(x.fecha||HOY())}</p>`},
  catdet:()=>{const P=S.sheet.preset||{},cs=String(P.c||'').split('|').filter(Boolean),m=P.m||HOY().slice(0,7),varias=cs.length>1;
   const L=movsMes(m).filter(x=>x.tipo==='gasto'&&cs.includes(x.categoria||'Otros')).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
@@ -2287,7 +2303,7 @@ const FORM={
 };
 const SIMPLE=['menu','mas','deshacer','catdet'];
 function openSheet(kind,id,preset){
-  let it=null;if(kind==='mov'&&id){const m0=S.movs.find(x=>x.id===id);if(m0&&m0.cambio)kind='cambio'}
+  let it=null;if(kind==='mov'&&id){const m0=S.movs.find(x=>x.id===id);if(m0&&m0.cambio)kind='cambio'}if(kind==='reparto'&&id){const m0=S.movs.find(x=>x.id===id);if(m0&&m0.canje)kind='canje'}
   if(kind==='clave'){if(!VK){if(!$('#scrim').hidden)closeSheet();go('claves');toast('Desbloqueá la bóveda primero');return}it=id?(VI||[]).find(x=>x.id===id):null}
   else if(kind==='servicio'&&!S.vehiculos.length){kind='vehiculo';toast('Primero agregá tu auto')}
   else if(kind==='ai'){S.sheet={kind};S.ai=preset&&preset.texto?S.ai:{estado:'nuevo',texto:'',voz:!!(preset&&preset.voz)};$('#scrim').hidden=false;if(preset&&preset.texto)correrAI(preset.texto);else{renderAI();if(preset&&preset.voz)setTimeout(()=>dictar(true),80)}return}
@@ -2298,7 +2314,7 @@ function openSheet(kind,id,preset){
   $('#sheet').innerHTML=SIMPLE.includes(kind)?FORM[kind]():`<form data-form="sheet" novalidate>${FORM[kind](x)}<p class="ferr" id="ferr" hidden></p>
    <div class="sacts">${canDel&&kind!=='km'&&kind!=='cotiz'?`<button type="button" class="btn danger" data-act="sdel">${kind==='tarjeta'?'Quitar':'Borrar'}</button>`:''}${it&&it.grupo?`<button type="button" class="btn danger" data-act="sdelg">Borrar las cuotas que faltan</button>`:''}<span class="sp"></span><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri" type="submit">Guardar</button></div></form>`;
   $('#scrim').hidden=false;
-  if(kind==='factura')calcIVA();if(kind==='mov')movSync();if(kind==='fijo')fijoSync();if(kind==='habito')habSync();if(kind==='pase')paseSync();if(kind==='cambio')cambioSync();if(kind==='pagousd')pagoUsdCalc();hidratar($('#sheet'));
+  if(kind==='factura')calcIVA();if(kind==='mov')movSync();if(kind==='fijo')fijoSync();if(kind==='habito')habSync();if(kind==='pase')paseSync();if(kind==='cambio')cambioSync();if(kind==='canje')canjeSync();if(kind==='pagousd')pagoUsdCalc();hidratar($('#sheet'));
   setTimeout(()=>{const f=$('#sheet [autofocus]');if(f&&matchMedia('(min-width:700px)').matches)f.focus()},40);
 }
 function closeSheet(){if(aiCtl){try{aiCtl.abort()}catch(e){}aiCtl=null}if(rec){try{rec.abort()}catch(e){}rec=null}$('#scrim').hidden=true;$('#sheet').innerHTML='';S.sheet=null}
@@ -2322,6 +2338,18 @@ function movSync(){const t=(document.querySelector('[name=f-tipo]:checked')||{})
   if(hh){const m=parseMonto(($('#f-monto')||{}).value);hh.hidden=!(t==='gasto'&&n>1);hh.textContent=n>1&&m>0?`Total ${money(m*n)} · se carga una cuota por mes desde la fecha elegida`:'Se carga una cuota por mes desde la fecha elegida'}}
 function convCalc(){const w=$('#f-conv-w');if(!w||w.hidden)return;const tc=parseMonto(($('#f-tc')||{}).value),m=parseMonto(($('#f-monto')||{}).value),mo=$('#f-mon').value,md=$('#f-mondest').value;
   if(!(tc>0&&m>0))return;const r=mo==='USD'&&md==='ARS'?m*tc:mo==='ARS'&&md==='USD'?m/tc:m;$('#f-mdest').value=nf.format(Math.round(r*100)/100)}
+function canjeSync(){const ch=$('#f-kchips');if(!ch)return;const dp=((document.querySelector('[name=f-kdir]:checked')||{}).value||'u')==='p',lado=dp?'venta':'compra';
+  ch.innerHTML=S.cotiz?[['blue','Blue'],['oficial','Oficial'],['mep','MEP']].filter(([k])=>tcDe(k,lado)).map(([k,l])=>`<button type="button" class="chip" data-act="setktc" data-v="${tcDe(k,lado)}">${l} ${lado} ${money0(tcDe(k,lado))}</button>`).join(''):'';
+  canjeCalc()}
+function canjeCalc(desde){const u=$('#f-ku'),t=$('#f-ktc'),p=$('#f-kp');if(!u||!t||!p)return;let uv=parseMonto(u.value)||0,tv=parseMonto(t.value)||0,pv=parseMonto(p.value)||0;
+  if(desde==='p'){if(uv>0&&pv>0){tv=Math.round(pv/uv*100)/100;t.value=nf.format(tv)}else if(tv>0&&pv>0){uv=Math.round(pv/tv*100)/100;u.value=nf.format(uv)}}
+  else if(uv>0&&tv>0){pv=Math.round(uv*tv);p.value=nf.format(pv)}
+  const h=$('#f-kh');if(!h)return;const dp=((document.querySelector('[name=f-kdir]:checked')||{}).value||'u')==='p',cu=($('#f-kcu')||{}).value,cp=($('#f-kcp')||{}).value,F=fondoSaldos();
+  const g=(fz,c,mo)=>((((F[fz]||{}).ctas||{})[c]||{})[mo])||0;
+  const yoU=g(FMIO,cu,'USD'),obP=g(FOBRA,cp,'ARS'),yoP=g(FMIO,cp,'ARS'),obU=g(FOBRA,cu,'USD');
+  const da=dp?[yoP,'ARS',cp,pv,obU,'USD',cu,uv]:[yoU,'USD',cu,uv,obP,'ARS',cp,pv];
+  const [tengo,m1,c1,v1,tiene,m2,c2,v2]=da,falta1=v1>tengo+0.5,falta2=v2>tiene+0.5;
+  h.innerHTML=`<p><b>Cómo queda</b></p><ul class="ajl"><li>Vos le das a obra <b>${money(v1,m1)}</b>${c1!==c2?` (en ${esc(c1)})`:''} y te quedan ${money(tengo-v1,m1)}${falta1?' <b class="neg">— no te alcanza</b>':''}</li><li>Obra te da <b>${money(v2,m2)}</b>${c1!==c2?` (en ${esc(c2)})`:''} y le quedan ${money(tiene-v2,m2)}${falta2?' <b class="neg">— obra no tiene tanto</b>':''}</li></ul><p class="small">${esEfe(c1)||esEfe(c2)?`En efectivo: ${dp?'los pesos van a lo de obra y los dólares a lo tuyo':'los dólares van a lo de obra y los pesos a lo tuyo'}. `:''}En cuentas digitales no tenés que pasar nada.</p>`}
 function cambioSync(){const dirV=((document.querySelector('[name=f-xdir]:checked')||{}).value||'v')==='v';const l1=$('#f-xm-l'),l2=$('#f-xr-l'),ch=$('#f-xchips');if(!l1)return;
   l1.textContent=dirV?'Dólares que cambiás':'Pesos que cambiás';l2.textContent=dirV?'Pesos que recibís':'Dólares que recibís';
   const lado=dirV?'compra':'venta';
@@ -2372,6 +2400,12 @@ async function submitSheet(form){
     const o={monto,moneda:v('f-pmon'),cuenta:v('f-pcta'),desde:de,hacia:pa,ganancia:gan,fecha:v('f-pfecha')||HOY(),desc:v('f-pdesc')};closeSheet();
     if(it){const b=strip(it);Object.assign(b,{monto,moneda:o.moneda,montoDest:monto,monedaDest:o.moneda,cuenta:o.cuenta,destino:o.cuenta,fondo:de,fondoDest:pa,ganancia:gan,fecha:o.fecha,desc:o.desc});if(await put('movs',it.id,b))toast('Guardado');return}
     if(await crearPase(o))toast(gan?`Retiraste ${money(monto,o.moneda)} de ganancia`:`Pasaste ${money(monto,o.moneda)} de ${fondoN(de).toLowerCase()} a ${fondoN(pa).toLowerCase()}`);return}
+  if(kind==='canje'){const dp=((form.querySelector('[name=f-kdir]:checked')||{}).value||'u')==='p',u=num('f-ku'),p=num('f-kp');let tc=num('f-ktc');
+    if(!(u>0))return ferr('Poné cuántos dólares.');if(!(p>0))return ferr('Poné la cotización o cuántos pesos.');if(!(tc>0))tc=p/u;
+    const cu=v('f-kcu'),cp=v('f-kcp'),sg=dp?-1:1;
+    const d={tipo:'reparto',canje:true,dir:dp?'p':'u',usd:u,ars:p,tc:Math.round(tc*100)/100,fecha:v('f-kfecha')||HOY(),desc:v('f-kdesc'),cambios:[{cuenta:cu,moneda:'USD',obra:sg*u},{cuenta:cp,moneda:'ARS',obra:-sg*p}]};
+    closeSheet();const b=it?strip(it):{creado:Date.now()};Object.assign(b,d);
+    if(await put('movs',it?it.id:newId('movs'),b))toast(dp?`Listo: obra tiene ${money0(p)} más y vos ${usd0(u)} más`:`Listo: obra tiene ${usd0(u)} más y vos ${money0(p)} más`);return}
   if(kind==='cambio'){const dirV=((form.querySelector('[name=f-xdir]:checked')||{}).value||'v')==='v',m=num('f-xm'),r=num('f-xr');let tc=num('f-xtc');
     if(!(m>0))return ferr(dirV?'Poné cuántos dólares cambiás.':'Poné cuántos pesos cambiás.');if(!(r>0))return ferr('Poné la cotización o cuánto recibís.');
     if(!(tc>0))tc=dirV?r/m:m/r;
@@ -2542,6 +2576,7 @@ function act(a,t){
   else if(a==='bajardoc'){const x=S.archivos.find(y=>y.id===id);if(x)(async()=>{try{const u=await fileUrl(x.key);const r=await fetch(u);if(!r.ok)throw 0;const b=await r.blob();
       const nom=(x.nombre||'documento').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'documento';
       await saveFile(nom+'.'+(x.tipo==='application/pdf'?'pdf':x.tipo==='image/png'?'png':'jpg'),b)}catch(e){toast('No se pudo bajar el archivo. Revisá la conexión.')}})()}
+  else if(a==='setktc'){const i=$('#f-ktc');if(i){i.value=nf.format(+t.dataset.v);canjeCalc()}}
   else if(a==='setxtc'){const i=$('#f-xtc');if(i){i.value=nf.format(+t.dataset.v);cambioCalc()}}
   else if(a==='setutc'){const i=$('#f-utc');if(i){i.value=nf.format(+t.dataset.v);pagoUsdCalc()}}
   else if(a==='settc'){const i=$('#f-tc');if(i){i.value=nf.format(+t.dataset.v);convCalc()}}
@@ -2574,7 +2609,7 @@ function act(a,t){
     const {kind,it,preset}=S.sheet;closeSheet();
     if(kind==='clave'){if(!VK)return;VI=(VI||[]).filter(x=>x.id!==it.id);render();vSave().then(ok=>ok&&toast('Clave borrada'));return}
     if(kind==='tarjeta'){const tj={...S.cfg.tarjetas};delete tj[preset.nombre];S.cfg.tarjetas=tj;putCfg().then(()=>{toast('Tarjeta quitada');render()});return}
-    if(kind==='mov'||kind==='ajmov'||kind==='pase'||kind==='reparto'){const bk=strip(it),fj=it.fijo?S.fijos.find(f=>f.id===it.fijo):null;
+    if(kind==='mov'||kind==='ajmov'||kind==='pase'||kind==='reparto'||kind==='canje'||kind==='cambio'){const bk=strip(it),fj=it.fijo?S.fijos.find(f=>f.id===it.fijo):null;
       del('movs',it.id).then(async()=>{let ymFj=null;
         if(fj){ymFj=Object.keys(fj.pagados||{}).find(k=>fj.pagados[k]===it.id)||null;if(ymFj){const b=strip(fj);const pg={...(fj.pagados||{})};delete pg[ymFj];b.pagados=pg;await put('fijos',fj.id,b)}}
         toast('Movimiento borrado',{label:'Deshacer',fn:async()=>{await put('movs',it.id,bk);if(fj&&ymFj){const f2=S.fijos.find(f=>f.id===fj.id);if(f2){const b=strip(f2);b.pagados={...(f2.pagados||{}),[ymFj]:it.id};await put('fijos',f2.id,b)}}toast('Listo, el movimiento volvió')}})});return}
@@ -2613,7 +2648,7 @@ function fmtMontoInput(el,e){let v=el.value;if(!v)return;let pos=el.selectionSta
 document.addEventListener('input',e=>{const id=e.target.id;
   if(e.target.matches&&e.target.matches('input[inputmode=decimal],input[inputmode=numeric]'))fmtMontoInput(e.target,e);
   if(id==='fq'){S.fq=e.target.value;S.flim=10;render()}else if(id==='nq'){S.nq=e.target.value;render()}else if(id==='vq'){S.vq=e.target.value;render()}
-  else if(id==='f-neto')calcIVA();else if(id==='f-tcref'){t.dataset.t='1';movSync()}else if(id==='f-monto'&&S.sheet&&S.sheet.kind==='mov'){movSync();convCalc()}else if(id==='f-monto'&&S.sheet&&S.sheet.kind==='fijo')fijoSync();else if(id==='f-xm'||id==='f-xtc')cambioCalc();else if(id==='f-xr')cambioCalc(true);else if(id==='f-ux'||id==='f-utc')pagoUsdCalc();else if(id==='f-ups')pagoUsdCalc(true);else if(id==='f-tc')convCalc()});
+  else if(id==='f-neto')calcIVA();else if(id==='f-tcref'){t.dataset.t='1';movSync()}else if(id==='f-monto'&&S.sheet&&S.sheet.kind==='mov'){movSync();convCalc()}else if(id==='f-monto'&&S.sheet&&S.sheet.kind==='fijo')fijoSync();else if(id==='f-ku'||id==='f-ktc')canjeCalc();else if(id==='f-kp')canjeCalc('p');else if(id==='f-xm'||id==='f-xtc')cambioCalc();else if(id==='f-xr')cambioCalc(true);else if(id==='f-ux'||id==='f-utc')pagoUsdCalc();else if(id==='f-ups')pagoUsdCalc(true);else if(id==='f-tc')convCalc()});
 document.addEventListener('change',e=>{const t=e.target,id=t.id;
   if(id==='imp-file'){const f=t.files&&t.files[0];t.value='';if(f)importar(f);return}
   if(id==='ftipo'){S.ftipo=t.value;S.flim=10;render()}
@@ -2626,6 +2661,7 @@ document.addEventListener('change',e=>{const t=e.target,id=t.id;
   else if(t.name==='f-fondo'){const sel=$('#f-cat'),tp=(document.querySelector('[name=f-tipo]:checked')||{}).value||'gasto';if(sel&&tp!=='transf')sel.innerHTML=opts(catsDe(tp,t.value));movSync()}
   else if((id==='f-cta'||id==='f-fecha')&&S.sheet&&S.sheet.kind==='mov')movSync();
   else if(t.name==='f-xdir'||id==='f-xcta'||t.name==='f-xfondo')cambioSync();
+  else if(t.name==='f-kdir')canjeSync();else if(id==='f-kcu'||id==='f-kcp')canjeCalc();
   else if(id==='f-cuotas')movSync();
   else if(id==='f-mon'||id==='f-mondest'){movSync();convCalc();fijoSync()}
   else if(id==='f-frec'||id==='f-deb'||id==='f-pes')fijoSync();
