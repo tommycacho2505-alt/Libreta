@@ -328,6 +328,7 @@ main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px
 .seg label{position:relative}
 .seg>.on,.seg input:checked+span{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .seg input{position:absolute;opacity:0;pointer-events:none}
+.seg.trseg{display:grid;grid-template-columns:repeat(3,1fr);width:100%;align-self:stretch;overflow:visible}.seg.trseg span{display:flex;align-items:center;justify-content:center;text-align:center;height:100%;white-space:normal;line-height:1.2;font-size:13.5px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:500;color:var(--muted)}
 .chip.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
@@ -1389,7 +1390,7 @@ function heroPlata(){const P=plataPorCuenta(),F=fondoSaldos(),ob=hayObra(),O=F[F
    ${ob?`<div class="hrow hfz"><span><i class="hd obra"></i>Obra <b class="disp">${bigM(O.ARS||0)}</b>${Math.round(O.USD||0)?`<b class="disp">+ ${bigM(O.USD,'USD')}</b>`:''}</span><span><i class="hd pers"></i>Personal <b class="disp">${bigM(M.ARS||0)}</b>${Math.round(M.USD||0)?`<b class="disp">+ ${bigM(M.USD,'USD')}</b>`:''}</span></div>`:''}
    ${rows.length?`<ul class="hacc">${rows.map(r=>`<li><span class="hi">${ic(icoCuenta(r.n,false),16)}</span><span class="hn2">${esc(r.n)}</span><span class="hv">${Math.round(r.ars)||!Math.round(r.usd)?`<b class="${r.ars<0?'neg':''}">${bigM(r.ars)}</b>`:''}${Math.round(r.usd)?`<b class="u">${bigM(r.usd,'USD')}</b>`:''}</span>${sub(r.n)}</li>`).join('')}</ul>`:`<p class="hfoot">Cargá cuánto tenés hoy en cada cuenta desde Plata › Cuentas › Ajustar.</p>`}
    ${P.tjs.length?`<div class="hfoot"><span class="htj">${ic('card',14)}<span>Tarjetas sin pagar: ${P.tjs.map(r=>`${esc(r.n)} ${dos(-r.ars,-r.usd)}`).join(' · ')}</span></span></div>`:''}
-   <div class="hacts"><button class="btn sm" data-go="finanzas" data-ftab="ctas">${ic('wallet',14)}Cuentas</button>${ob?`<button class="btn sm" data-go="finanzas" data-ftab="fondos">${ic('home',14)}Obra</button>`:''}<button class="btn sm" data-new="cambio" data-fondo="${ob&&Math.round(O.USD||0)>0?FOBRA:FMIO}">${ic('swap',14)}Cambiar dólares</button></div>
+   <div class="hacts"><button class="btn sm" data-go="finanzas" data-ftab="ctas">${ic('wallet',14)}Cuentas</button>${ob?`<button class="btn sm" data-go="finanzas" data-ftab="fondos">${ic('home',14)}Obra</button>`:''}<button class="btn sm" data-new="mov" data-tipo="transf">${ic('swap',14)}Transferir</button></div>
   </section>`}
 V.inicio=()=>{
   const h=HOY(),m=h.slice(0,7),t=tot(movsMes(m)),tu=tot(movsMes(m),'USD'),hasUSD=S.movs.some(x=>x.moneda==='USD');
@@ -1477,16 +1478,15 @@ function tabFondos(){const F=fondoSaldos(),m=S.mes;const z={ARS:0,USD:0,ing:{ARS
   <p class="tiny muted">Cada uno ya tiene descontado lo que debe en tarjetas${tj?` (obra debe ${money0(tj)} en tarjeta)`:''}. Personal + obra = lo que hay en tus cuentas menos las tarjetas sin pagar.</p>
   ${ajBox()}
   ${hayObra()?`<h4 class="sub">Por cuenta</h4><ul class="plist">${S.cfg.cuentas.filter(c=>!esTarjeta(c)&&(Math.round((((F[FOBRA]||{}).ctas||{})[c]||{}).ARS||0)||Math.round((((F[FOBRA]||{}).ctas||{})[c]||{}).USD||0))).map(c=>`<li class="prow"><span class="pico">${ic(icoCuenta(c,false),17)}</span><span class="pn">${esc(c)}${splitCta(c,F)}</span></li>`).join('')}</ul>`:''}
-  <div class="toolbar"><button class="btn sm" data-new="mov" data-tipo="ingreso" data-fondo="${FOBRA}">${ic('arrowup',14)}Cobro de obra</button><button class="btn sm" data-new="mov" data-tipo="gasto" data-fondo="${FOBRA}">${ic('arrowdn',14)}Gasto de obra</button><button class="btn sm" data-new="cambio" data-fondo="${FOBRA}">${ic('swap',14)}Cambiar dólares de obra</button></div>
-  <div class="toolbar"><button class="btn sm pri" data-new="canje">${ic('swap',14)}Intercambiar con obra</button><button class="btn sm" data-new="pase" data-fondo="${FMIO}" data-fdest="${FOBRA}">${ic('swap',14)}Separar plata para obra</button><button class="btn sm" data-new="pase" data-fondo="${FOBRA}" data-fdest="${FMIO}">${ic('swap',14)}Retirar ganancia</button></div>
-  ${hayObra()?'':`<div class="empty"><p>Para empezar, tocá <b>Separar plata para obra</b> y poné cuánta de la plata que tenés hoy es de obra y en qué cuenta está. Desde ahí cada cobro y gasto de obra se lleva aparte.</p></div>`}
+  <div class="toolbar"><button class="btn sm" data-new="mov" data-tipo="ingreso" data-fondo="${FOBRA}">${ic('arrowup',14)}Cobro de obra</button><button class="btn sm" data-new="mov" data-tipo="gasto" data-fondo="${FOBRA}">${ic('arrowdn',14)}Gasto de obra</button><button class="btn sm pri" data-new="pase" data-fondo="${FMIO}" data-fdest="${FOBRA}">${ic('swap',14)}Transferir</button></div>
+  ${hayObra()?'':`<div class="empty"><p>Para empezar, tocá <b>Transferir</b>, elegí <b>Personal ↔ Obra</b> y poné cuánta de la plata que tenés hoy es de obra y en qué cuenta está. Desde ahí cada cobro y gasto de obra se lleva aparte.</p></div>`}
   <h4 class="sub">Obra en ${mesNombre(m)}</h4>
   <div class="fk"><span>Cobrado <b class="pos">${money0(ci)}</b>${ciu?` y <b class="pos">${usd0(ciu)}</b>`:''}</span><span>Gastado <b>${money0(cg)}</b></span><span>Resultado <b class="${ci-cg<0?'neg':'pos'}">${ci-cg<0?'− ':''}${money0(Math.abs(ci-cg))}</b></span></div>
   ${ms.length?`<ul class="list">${ms.slice(0,8).map(movRow).join('')}</ul>${ms.length>8?`<button class="lnk" data-act="verfondo" data-id="${FOBRA}">Ver los ${ms.length} movimientos de obra${ic('right',14)}</button>`:''}`:`<p class="muted small">Sin movimientos de obra en ${mesNombre(m)}.</p>`}`;
 }
 function tabCuentas(m){
-  return`<p class="muted small">Lo que tenés hoy en cada cuenta, con pesos y dólares por separado. No se convierte nada solo: si pasás dólares a pesos, tocá <b>Cambiar dólares</b> y poné la cotización que usaste. Con <b>Ajustar</b> ponés el saldo real de una cuenta.</p>
-  <div class="toolbar"><button class="btn sm pri" data-new="cambio">${ic('swap',14)}Cambiar dólares</button></div>
+  return`<p class="muted small">Lo que tenés hoy en cada cuenta, con pesos y dólares por separado. No se convierte nada solo: para pasar plata entre cuentas, de personal a obra o cambiar dólares, tocá <b>Transferir</b>. Con <b>Ajustar</b> ponés el saldo real de una cuenta.</p>
+  <div class="toolbar"><button class="btn sm pri" data-new="mov" data-tipo="transf">${ic('swap',14)}Transferir</button></div>
   ${plataBlock(true)}
   <h4 class="sub">Dólar hoy (referencia)</h4>${ratesBlock()}<div><button class="btn sm" data-act="edcotiz">Editar cotización a mano</button></div>`;
 }
@@ -2154,14 +2154,14 @@ const FORM={
  menu:()=>`<h2>Agregar</h2><div class="menu">
   ${smp?`<button class="wide" data-act="ai">${ic('spark',20)}Escribir o dictar</button>`:''}
   <button data-new="mov" data-tipo="gasto" style="--sc:var(--neg)">${ic('down',22)}Gasto</button><button data-new="mov" data-tipo="ingreso" style="--sc:var(--pos)">${ic('up',22)}Ingreso</button>
-  <button data-new="mov" data-tipo="transf" style="--sc:var(--c-plata)">${ic('swap',22)}Transferir</button>${hayObra()?`<button data-new="canje" style="--sc:#F59E0B">${ic('swap',22)}Personal ↔ Obra</button>`:''}<button data-new="tarea" style="--sc:var(--c-tareas)">${ic('check',22)}Tarea</button>
+  <button data-new="mov" data-tipo="transf" style="--sc:var(--c-plata)">${ic('swap',22)}Transferir</button><button data-new="tarea" style="--sc:var(--c-tareas)">${ic('check',22)}Tarea</button>
   <button data-new="turno" style="--sc:var(--c-agenda)">${ic('cal',22)}Turno</button><button data-new="nota" style="--sc:var(--c-notas)">${ic('note',22)}Nota</button>
   <button data-new="factura" style="--sc:var(--c-impuestos)">${ic('receipt',22)}Factura</button><button data-new="fijo" style="--sc:var(--neg)">${ic('rep',22)}Pago fijo</button>
   <button data-new="papel" style="--sc:var(--c-papeles)">${ic('idcard',22)}Vencimiento</button><button data-new="servicio" style="--sc:var(--c-auto)">${ic('car',22)}Service</button>
   <button data-new="clave" style="--sc:var(--c-claves)">${ic('key',22)}Clave</button></div>`,
  canje:x=>{const C=S.cfg.cuentas.filter(c=>!esTarjeta(c)),co=cuentaObra()||C.find(esEfe)||C[0],dp=x.dir==='p';
-  const cu=x.id?((x.cambios||[]).find(c=>c.moneda==='USD')||{}).cuenta:co,cp=x.id?((x.cambios||[]).find(c=>(c.moneda||'ARS')==='ARS')||{}).cuenta:co;
-  return`<h2>${x.id?'Editar intercambio':'Intercambiar con obra'}</h2>
+  const cu=x.id?((x.cambios||[]).find(c=>c.moneda==='USD')||{}).cuenta:(x.cu||co),cp=x.id?((x.cambios||[]).find(c=>(c.moneda||'ARS')==='ARS')||{}).cuenta:(x.cp||co);
+  return`<h2>${x.id?'Editar intercambio':'Transferir'}</h2>${x.id?'':trSeg('fondo')}
   <p class="hint">Cambia de quién es la plata, sin cambiar dólares ni moverla de lugar: le das a obra una moneda y te quedás con la otra. No cuenta como ingreso ni como gasto.</p>
   <div class="seg"><label><input type="radio" name="f-kdir" value="u" ${dp?'':'checked'}><span>Le doy dólares</span></label><label><input type="radio" name="f-kdir" value="p" ${dp?'checked':''}><span>Le doy pesos</span></label></div>
   <div class="two">${fld('Dólares',`<input class="inp big" id="f-ku" inputmode="decimal" placeholder="0" value="${x.usd?nf.format(x.usd):''}" autofocus>`)}${fld('Cotización',`<input class="inp big" id="f-ktc" inputmode="decimal" placeholder="Ej: 1.450" value="${x.tc?nf.format(x.tc):''}">`)}</div>
@@ -2170,7 +2170,7 @@ const FORM={
   <div class="two">${fld('Dólares en',`<select class="inp" id="f-kcu">${opts(C,cu||co)}</select>`)}${fld('Pesos en',`<select class="inp" id="f-kcp">${opts(C,cp||co)}</select>`)}</div>
   <div class="ajbox" id="f-kh"></div>
   <div class="two">${fld('Descripción (opcional)',`<input class="inp" id="f-kdesc" value="${esc(x.desc||'')}" placeholder="Ej: Mis dólares a obra, pesos para mí">`)}${fld('Fecha',`<input class="inp" type="date" id="f-kfecha" value="${esc(x.fecha||HOY())}">`)}</div>
-  ${x.id?'':`<p class="hint">¿Querés pasar plata sin intercambiar? <button type="button" class="lnk" data-new="pase" data-fondo="${FMIO}" data-fdest="${FOBRA}">De personal a obra</button> · <button type="button" class="lnk" data-new="pase" data-fondo="${FOBRA}" data-fdest="${FMIO}">De obra a personal</button></p>`}`},
+  ${x.id?'':`<label class="ckl"><input type="checkbox" id="f-kcanje" checked> A cambio me llevo la otra moneda (destildalo para pasar plata sin intercambio)</label>`}`},
  reparto:x=>{const f=(v,mo)=>mo==='USD'?usd0(v):money0(v);return`<h2>Reparto obra / personal</h2><p class="hint">Un solo movimiento que cambió de quién es la plata en cada cuenta, sin mover plata. Si lo borrás, todo vuelve a como estaba.</p><ul class="list">${(x.cambios||[]).map(c=>`<li class="row"><span class="rt" style="flex:1">${esc(c.cuenta)}</span><span class="small">Obra ${+c.obra>0?'+':''}${f(+c.obra,c.moneda)} · Personal ${-c.obra>0?'+':''}${f(-c.obra,c.moneda)}</span></li>`).join('')}</ul><p class="muted small">${fechaDM(x.fecha||HOY())}</p>`},
  catdet:()=>{const P=S.sheet.preset||{},cs=String(P.c||'').split('|').filter(Boolean),m=P.m||HOY().slice(0,7),varias=cs.length>1;
   const L=movsMes(m).filter(x=>x.tipo==='gasto'&&cs.includes(x.categoria||'Otros')).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
@@ -2184,9 +2184,10 @@ const FORM={
  deshacer:()=>`<h2>${ic('undo',20)} Deshacer cambios</h2>${UNDO.length?`<p class="hint">Tus últimos cambios en este equipo, del más nuevo al más viejo. Podés deshacer el último o volver hasta cualquiera de la lista.</p><ul class="list">${UNDO.slice().reverse().slice(0,15).map((e,i)=>`<li class="row"><span class="txt" style="flex:1;min-width:0"><span class="rt" style="display:block">${esc(undoTexto(e))}</span><span class="rm"><span>${haceT(e.t)}</span></span></span><button class="btn sm ${i?'':'pri'}" data-act="undon" data-n="${i+1}">${i?'Hasta acá':'Deshacer'}</button></li>`).join('')}</ul>`:'<p class="muted">No hay cambios para deshacer.</p>'}<div class="sacts"><span class="sp"></span><button type="button" class="btn" data-act="close">Cerrar</button></div>`,
  mas:()=>`<h2>Todas las secciones</h2><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">${tilesHtml(MAS)}</div>`,
  mov:x=>{const tipo=x.tipo||'gasto';let cats=catsDe(tipo,x.fondo);if(x.categoria&&!cats.includes(x.categoria))cats=[x.categoria,...cats];const enCuota=!!x.cuota;
-  return`<h2>${x.id?'Editar movimiento':tipo==='ingreso'?'Nuevo ingreso':tipo==='transf'?'Nueva transferencia':'Nuevo gasto'}</h2>
+  return`<h2>${x.id?'Editar movimiento':tipo==='ingreso'?'Nuevo ingreso':tipo==='transf'?'Transferir':'Nuevo gasto'}</h2>
   ${enCuota?`<p class="hint">Cuota ${x.cuota.n} de ${x.cuota.total}. Los cambios se aplican solo a esta cuota.</p>`:''}
   <div class="seg"><label><input type="radio" name="f-tipo" id="f-tipo-g" value="gasto" ${tipo==='gasto'?'checked':''}><span>Gasto</span></label><label><input type="radio" name="f-tipo" id="f-tipo-i" value="ingreso" ${tipo==='ingreso'?'checked':''}><span>Ingreso</span></label><label><input type="radio" name="f-tipo" id="f-tipo-t" value="transf" ${tipo==='transf'?'checked':''}><span>Transferencia</span></label></div>
+  ${x.id?'':`<div id="f-trk-w" ${tipo==='transf'?'':'hidden'}>${trSeg('cta')}</div>`}
   ${fondoSeg(x.fondo,'f-fondo')}
   <p class="hint obrah" id="f-mp-h" hidden></p>
   <div class="two">${fld('<span id="f-monto-l">Monto</span>',`<input class="inp big" id="f-monto" inputmode="decimal" placeholder="0" value="${x.monto?nf.format(x.monto):''}" autofocus>`)}${fld('Moneda',`<select class="inp" id="f-mon">${opts(['ARS','USD'],x.moneda||'ARS')}</select>`)}</div>
@@ -2200,7 +2201,7 @@ const FORM={
    <p class="hint" id="f-conv-h">Elegí o escribí la cotización y se calcula lo que recibís. Podés corregirlo a mano.</p></div>
   ${fld('Fecha',`<input class="inp" type="date" id="f-fecha" value="${esc(x.fecha||HOY())}">`)}`},
  cambio:x=>{const v2p=x.id?x.moneda==='USD':(x.moneda||'USD')==='USD',C=S.cfg.cuentas.filter(c=>!esTarjeta(c)),cta=x.cuenta||(fk(x.fondo)===FOBRA?cuentaObra():'')||C.find(esEfe)||C[0];
-  return`<h2>${x.id?'Editar cambio de moneda':'Cambiar dólares'}</h2>
+  return`<h2>${x.id?'Editar cambio de moneda':'Transferir'}</h2>${x.id?'':trSeg('cambio')}
   <p class="hint">Pasás dólares a pesos (o al revés) sin que cuente como gasto ni ingreso. La plata sigue siendo de obra o tuya, según elijas.</p>
   ${fondoSeg(x.fondo,'f-xfondo')}
   <div class="seg"><label><input type="radio" name="f-xdir" value="v" ${v2p?'checked':''}><span>Dólares → pesos</span></label><label><input type="radio" name="f-xdir" value="c" ${v2p?'':'checked'}><span>Pesos → dólares</span></label></div>
@@ -2219,11 +2220,12 @@ const FORM={
   <p class="hint" id="f-uh"></p>
   <div class="two">${fld('Se pagó con',`<select class="inp" id="f-ucta">${opts(S.cfg.cuentas,f.cuenta||S.cfg.cuentas[0])}</select>`)}${fld('Fecha',`<input class="inp" type="date" id="f-ufecha" value="${esc(p.m===HOY().slice(0,7)?HOY():fijoDue(f,p.m))}">`)}</div>`},
  pase:x=>{const desde=fk(x.fondo),hacia=x.fondoDest?fk(x.fondoDest):(desde===FMIO?FOBRA:FMIO),ret=desde===FOBRA&&hacia===FMIO;
-  return`<h2>${x.id?'Editar pase de plata':ret?'Retirar ganancia de obra':'Separar plata para obra'}</h2>
+  return`<h2>${x.id?'Editar pase de plata':'Transferir'}</h2>${x.id?'':trSeg('fondo')}
   <p class="hint">Cambia de quién es la plata sin moverla de cuenta. ${ret?'Usalo cuando te quedás con plata de obra como ganancia.':'Usalo para marcar que una parte de lo que tenés en una cuenta es de obra.'}</p>
   <div class="two">${fld('De',`<select class="inp" id="f-pde"><option value="${FMIO}" ${desde===FMIO?'selected':''}>Personal</option><option value="${FOBRA}" ${desde===FOBRA?'selected':''}>Obra</option></select>`)}${fld('Para',`<select class="inp" id="f-pa"><option value="${FMIO}" ${hacia===FMIO?'selected':''}>Personal</option><option value="${FOBRA}" ${hacia===FOBRA?'selected':''}>Obra</option></select>`)}</div>
   <div class="two">${fld('Monto',`<input class="inp big" id="f-pmonto" inputmode="decimal" placeholder="0" value="${x.monto?nf.format(x.monto):''}" autofocus>`)}${fld('Moneda',`<select class="inp" id="f-pmon">${opts(['ARS','USD'],x.moneda||'ARS')}</select>`)}</div>
   ${fld('Dónde está la plata',`<select class="inp" id="f-pcta">${opts(S.cfg.cuentas,x.cuenta||cuentaPago())}</select>`)}
+  ${x.id?'':`<label class="ckl"><input type="checkbox" id="f-pcanje"> A cambio me llevo la otra moneda (ej: le doy dólares a obra y me quedo con pesos)</label>`}
   <label class="ckl" id="f-pgan-w"><input type="checkbox" id="f-pgan" ${x.id?(x.ganancia?'checked':''):'checked'}> Es ganancia mía: cuenta como ingreso en mi resumen</label>
   <p class="hint" id="f-pgan-h">Destildalo si es plata tuya que habías puesto en la obra y estás recuperando.</p>
   <div class="two">${fld('Descripción (opcional)',`<input class="inp" id="f-pdesc" value="${esc(x.desc||'')}" placeholder="${ret?'Ej: Ganancia obra Pérez':'Ej: Plata de obra en el banco'}">`)}${fld('Fecha',`<input class="inp" type="date" id="f-pfecha" value="${esc(x.fecha||HOY())}">`)}</div>`},
@@ -2337,7 +2339,7 @@ function closeSheet(){if(aiCtl){try{aiCtl.abort()}catch(e){}aiCtl=null}if(rec){t
 function ferr(t){const e=$('#ferr');e.textContent=t;e.hidden=false}
 function calcIVA(){const c=$('#f-calc');if(c){const n=parseMonto($('#f-neto').value)||0,a=parseFloat($('#f-alic').value)||0;const iva=n*a/100;c.textContent=n?`IVA ${money(iva)} · Total ${money(n+iva)}`:''}
   const w=$('#f-ming-w'),r=$('#f-ft-r');if(w)w.hidden=!!(r&&r.checked)}
-function movSync(){const t=(document.querySelector('[name=f-tipo]:checked')||{}).value||'gasto';const tr=t==='transf';
+function movSync(){const t=(document.querySelector('[name=f-tipo]:checked')||{}).value||'gasto';const tr=t==='transf';{const w=$('#f-trk-w');if(w)w.hidden=!tr}
   const sh=(id,v)=>{const e=$('#'+id);if(e)e.hidden=!v};
   sh('f-cat-w',!tr);sh('f-dest-w',tr);sh('f-recv-w',tr);sh('f-cuotas-w',t==='gasto');
   const mo=$('#f-mon'),md=$('#f-mondest');sh('f-conv-w',tr&&mo&&md&&mo.value!==md.value);
@@ -2354,9 +2356,13 @@ function movSync(){const t=(document.querySelector('[name=f-tipo]:checked')||{})
   if(hh){const m=parseMonto(($('#f-monto')||{}).value);hh.hidden=!(t==='gasto'&&n>1);hh.textContent=n>1&&m>0?`Total ${money(m*n)} · se carga una cuota por mes desde la fecha elegida`:'Se carga una cuota por mes desde la fecha elegida'}}
 function convCalc(){const w=$('#f-conv-w');if(!w||w.hidden)return;const tc=parseMonto(($('#f-tc')||{}).value),m=parseMonto(($('#f-monto')||{}).value),mo=$('#f-mon').value,md=$('#f-mondest').value;
   if(!(tc>0&&m>0))return;const r=mo==='USD'&&md==='ARS'?m*tc:mo==='ARS'&&md==='USD'?m/tc:m;$('#f-mdest').value=nf.format(Math.round(r*100)/100)}
+const trSeg=k=>`<div class="seg trseg">${[['cta','Entre cuentas'],['fondo','Personal ↔ Obra'],['cambio','Cambiar dólares']].map(([v,l])=>`<label><input type="radio" name="f-trk" value="${v}" ${k===v?'checked':''}><span>${l}</span></label>`).join('')}</div>`;
+function trIr(k){const fe=($('#f-fecha')||$('#f-pfecha')||$('#f-kfecha')||$('#f-xfecha')||{}).value;const p=fe?{fecha:fe}:{};
+  if(k==='cta')openSheet('mov',null,{...p,tipo:'transf'});else if(k==='fondo')openSheet('pase',null,{...p,fondo:FMIO,fondoDest:FOBRA});else openSheet('cambio',null,p)}
 function canjeSync(){const ch=$('#f-kchips');if(!ch)return;const dp=((document.querySelector('[name=f-kdir]:checked')||{}).value||'u')==='p',lado=dp?'venta':'compra';
   ch.innerHTML=S.cotiz?[['blue','Blue'],['oficial','Oficial'],['mep','MEP']].filter(([k])=>tcDe(k,lado)).map(([k,l])=>`<button type="button" class="chip" data-act="setktc" data-v="${tcDe(k,lado)}">${l} ${lado} ${money0(tcDe(k,lado))}</button>`).join(''):'';
   canjeCalc()}
+const v0=i=>(document.getElementById(i)||{}).value||'';
 function canjeCalc(desde){const u=$('#f-ku'),t=$('#f-ktc'),p=$('#f-kp');if(!u||!t||!p)return;let uv=parseMonto(u.value)||0,tv=parseMonto(t.value)||0,pv=parseMonto(p.value)||0;
   if(desde==='p'){if(uv>0&&pv>0){tv=Math.round(pv/uv*100)/100;t.value=nf.format(tv)}else if(tv>0&&pv>0){uv=Math.round(pv/tv*100)/100;u.value=nf.format(uv)}}
   else if(uv>0&&tv>0){pv=Math.round(uv*tv);p.value=nf.format(pv)}
@@ -2685,6 +2691,11 @@ document.addEventListener('change',e=>{const t=e.target,id=t.id;
   else if(t.name==='f-fondo'){const sel=$('#f-cat'),tp=(document.querySelector('[name=f-tipo]:checked')||{}).value||'gasto';if(sel&&tp!=='transf')sel.innerHTML=opts(catsDe(tp,t.value));movSync()}
   else if((id==='f-cta'||id==='f-fecha')&&S.sheet&&S.sheet.kind==='mov')movSync();
   else if(t.name==='f-xdir'||id==='f-xcta'||t.name==='f-xfondo')cambioSync();
+  else if(t.name==='f-trk')trIr(t.value);
+  else if(id==='f-pcanje'&&t.checked){const de=v0('f-pde'),mo=v0('f-pmon')||'ARS',m=parseMonto(v0('f-pmonto'))||0,c=v0('f-pcta');const yoDoyUsd=(de===FMIO)===(mo==='USD');
+    openSheet('canje',null,{dir:!m||yoDoyUsd?'u':'p',usd:mo==='USD'&&m?m:undefined,ars:mo==='ARS'&&m?m:undefined,fecha:v0('f-pfecha')})}
+  else if(id==='f-kcanje'&&!t.checked){const dp=((document.querySelector('[name=f-kdir]:checked')||{}).value||'u')==='p',u=parseMonto(v0('f-ku'))||0,p=parseMonto(v0('f-kp'))||0;
+    openSheet('pase',null,{fondo:FMIO,fondoDest:FOBRA,moneda:dp?'ARS':'USD',monto:(dp?p:u)||undefined,cuenta:dp?v0('f-kcp'):v0('f-kcu'),fecha:v0('f-kfecha')})}
   else if(t.name==='f-kdir')canjeSync();else if(id==='f-kcu'||id==='f-kcp')canjeCalc();
   else if(id==='f-cuotas')movSync();
   else if(id==='f-mon'||id==='f-mondest'){movSync();convCalc();fijoSync()}
