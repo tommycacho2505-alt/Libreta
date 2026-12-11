@@ -630,6 +630,19 @@ select.inp{max-width:100%;text-overflow:ellipsis}
 
 /* Documentos */
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-bottom:16px}
+.pcard{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface);text-align:left;padding:0;min-width:0;color:inherit;font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+.pcard:hover{border-color:color-mix(in srgb,var(--c-papeles) 45%,var(--line))}.pcard:active{transform:scale(.98)}
+.pcov{position:relative;aspect-ratio:1.586;background:color-mix(in srgb,var(--c-papeles) 8%,var(--sunk));display:grid;place-items:center;color:var(--c-papeles);overflow:hidden}
+.pcov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pcico{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;text-align:center;width:100%}.pcico small{font-size:11.5px;color:var(--muted)}
+.pcnt{position:absolute;right:8px;bottom:8px;display:inline-flex;gap:3px;align-items:center;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff}
+.pinf{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:10px 12px 12px;min-width:0}
+.pinf b{font-weight:650;overflow-wrap:anywhere}.pinf .pill{white-space:normal}
+.pfile{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;padding:12px;border:1.5px dashed color-mix(in srgb,var(--c-papeles) 55%,var(--line));border-radius:14px;color:var(--c-papeles);font-weight:600;cursor:pointer;text-align:center}
+.pfile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.pfile.on{border-style:solid;background:color-mix(in srgb,var(--c-papeles) 8%,var(--surface))}.pinf small{overflow-wrap:anywhere}
+.pill.sin{background:var(--sunk);color:var(--muted)}
 .dtile{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--sunk);text-align:left;min-height:132px;min-width:0}
 .dtile img{width:100%;height:92px;object-fit:cover;display:block;background:var(--sunk)}
 .dtile img.err{opacity:0}
@@ -870,7 +883,7 @@ const DEF={
 };
 const COLS=['movs','tareas','notas','turnos','fijos','facturas','papeles','vehiculos','servicios','archivos','habitos'];
 const COLMAP={canje:'movs',cambio:'movs',reparto:'movs',pase:'movs',habito:'habitos',mov:'movs',ajmov:'movs',archivo:'archivos',tarea:'tareas',nota:'notas',turno:'turnos',fijo:'fijos',factura:'facturas',papel:'papeles',vehiculo:'vehiculos',servicio:'servicios'};
-const TITLES={inicio:'Inicio',finanzas:'Plata',resumen:'Resumen',tareas:'Tareas',agenda:'Agenda',notas:'Notas',impuestos:'Impuestos',papeles:'Papeles',auto:'Auto',claves:'Claves',ajustes:'Ajustes'};
+const TITLES={inicio:'Inicio',finanzas:'Plata',resumen:'Resumen',tareas:'Tareas',agenda:'Agenda',notas:'Notas',impuestos:'Impuestos',papeles:'Documentos',auto:'Auto',claves:'Claves',ajustes:'Ajustes'};
 const NAVIC={inicio:'home',finanzas:'wallet',resumen:'chart',tareas:'check',agenda:'cal',notas:'note',impuestos:'receipt',papeles:'idcard',auto:'car',claves:'key',ajustes:'gear'};
 const MAS=['resumen','agenda','notas','impuestos','papeles','auto','claves','ajustes'];
 const DOLARES=[['oficial','Oficial'],['blue','Blue'],['mep','MEP'],['ccl','CCL'],['tarjeta','Tarjeta']];
@@ -898,7 +911,7 @@ function undoTexto(e){const op=e.ops[0],d=op.now||op.prev||{};const verbo=!op.pr
   let que='';switch(op.col){
     case'movs':que=d.tipo==='reparto'?(d.canje?'intercambio con obra':'reparto obra / personal'):d.pase?`pase ${money(d.monto,d.moneda)} (${fondoN(d.fondo).toLowerCase()} → ${fondoN(d.fondoDest).toLowerCase()})`:d.tipo==='ajuste'?`ajuste de ${d.cuenta||'saldo'}`:`${d.tipo==='ingreso'?'ingreso':d.tipo==='transf'?'transferencia':'gasto'} ${money(d.monto,d.moneda)}${d.desc?' · '+d.desc:d.categoria?' · '+d.categoria:''}`;break;
     case'tareas':que=`tarea “${d.titulo||''}”`;break;case'notas':que=`nota “${d.titulo||'sin título'}”`;break;case'turnos':que=`turno “${d.titulo||''}”`;break;
-    case'fijos':que=`pago fijo ${d.nombre||''}`;break;case'facturas':que=`factura ${money(d.total||0)}`;break;case'papeles':que=`vencimiento ${d.nombre||''}`;break;
+    case'fijos':que=`pago fijo ${d.nombre||''}`;break;case'facturas':que=`factura ${money(d.total||0)}`;break;case'papeles':que=`documento ${d.nombre||''}`;break;
     case'vehiculos':que=`auto ${d.nombre||''}`;break;case'servicios':que=`service ${d.tipo||''}`;break;
     case'habitos':que=op.prev&&op.now&&JSON.stringify(op.prev.hechos)!==JSON.stringify(op.now.hechos)?`marca del hábito ${d.nombre||''}`:`hábito ${d.nombre||''}`;break}
   if(verbo==='Cambiaste'&&op.col==='habitos'&&que.startsWith('marca'))return`Marcaste ${que.slice(6)}`+(e.ops.length>1?` y ${e.ops.length-1} cambio${e.ops.length>2?'s':''} más`:'');
@@ -1058,7 +1071,7 @@ const byEv=(a,b)=>(a.fecha||'').localeCompare(b.fecha||'')||(a.hora||'99').local
 function nextRep(f,rep){const h=HOY();let n=f||h;const st=x=>rep==='diaria'?addDays(x,1):rep==='semanal'?addDays(x,7):rep==='mensual'?addMD(x,1):addMD(x,12);n=st(n);let g=0;while(n<=h&&g++<500)n=st(n);return n}
 const hayEjemplos=()=>COLS.some(c=>S[c].some(x=>x.ejemplo));
 /* Papeles y auto */
-function papelEstado(p){const d=diasHasta(p.vence);const av=+p.avisar||30;
+function papelEstado(p){if(!p.vence)return{k:'sin',t:'No vence',d:1e9};const d=diasHasta(p.vence);const av=+p.avisar||30;
   if(d<0)return{k:'vencido',t:'Venció el '+fechaDia(p.vence),d};
   if(d<=av)return{k:'pronto',t:d===0?'Vence hoy':d===1?'Vence mañana':`Vence en ${d} días`,d};
   return{k:'ok',t:'Vence el '+fechaDM(p.vence),d}}
@@ -1266,7 +1279,7 @@ function tileInfo(k){const h=HOY();
    case'agenda':{const n=S.turnos.filter(x=>x.fecha>=h).sort(byEv)[0];if(!n)return['—','sin turnos'];const f=n.fecha===h?'Hoy':n.fecha===addDays(h,1)?'Mañana':fechaDia(n.fecha);return[f+(n.hora?' '+n.hora:''),n.titulo]}
    case'notas':return[String(S.notas.length),S.notas.length===1?'nota':'notas']
    case'impuestos':{if(S.cfg.fiscal.regimen==='mono'){const me=monoEstado();return[Math.round(me.pct*100)+'%','del tope · cat. '+me.ci.c]}const iv=ivaMes(h.slice(0,7));return[compact(iv.saldo),'IVA estimado del mes']}
-   case'papeles':{const p=[...S.papeles].sort((a,b)=>(a.vence||'').localeCompare(b.vence||''))[0];if(!p)return['—','sin cargar'];const e=papelEstado(p);return[e.d<0?'Vencido':e.d===0?'Hoy':e.d+(e.d===1?' día':' días'),p.nombre]}
+   case'papeles':{const p=S.papeles.filter(x=>x.vence).sort((a,b)=>a.vence.localeCompare(b.vence))[0];if(!p)return S.papeles.length?[String(S.papeles.length),S.papeles.length===1?'documento':'documentos']:['—','sin cargar'];const e=papelEstado(p);return[e.d<0?'Vencido':e.d===0?'Hoy':e.d+(e.d===1?' día':' días'),p.nombre]}
    case'auto':{const v=S.vehiculos[0];if(!v)return['—','sin cargar'];const ps=proxService(v);return[v.km?nf0.format(+v.km)+' km':'—',ps?(ps.faltaKm!=null?(ps.faltaKm<=0?'service atrasado':'service en '+nf0.format(ps.faltaKm)+' km'):'service el '+fechaDia(ps.s.proxFecha)):v.nombre]}
    case'claves':return[VK?String((VI||[]).length):'Cifradas',VK?'claves guardadas':'bóveda bloqueada']
    case'ajustes':return['Tema','categorías y respaldo']
@@ -1733,15 +1746,18 @@ V.impuestos=()=>{
 };
 
 /* Papeles */
-const PAPELES_SUG=[['DNI','Personal',60],['Pasaporte','Personal',90],['Licencia de conducir','Personal',30],['VTV','Auto',30],['Seguro del auto','Auto',15],['Cédula del auto','Auto',30],['Matrícula profesional','Trabajo',30],['Seguro del hogar','Hogar',15]];
+const PAPELES_SUG=[['DNI','Personal',60],['Pasaporte','Personal',90],['Licencia de conducir','Personal',30],['Credencial de obra social','Personal',0],['Constancia de CUIL','Personal',0],['VTV','Auto',30],['Seguro del auto','Auto',15],['Cédula del auto','Auto',30],['Matrícula profesional','Trabajo',30],['Seguro del hogar','Hogar',15]];
 V.papeles=()=>{
-  const ps=[...S.papeles].sort((a,b)=>(a.vence||'').localeCompare(b.vence||''));
+  const conV=S.papeles.filter(p=>p.vence).sort((a,b)=>a.vence.localeCompare(b.vence)),sinV=S.papeles.filter(p=>!p.vence).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es'));
+  const ps=[...conV,...sinV];
   const falta=PAPELES_SUG.filter(([n])=>!S.papeles.some(p=>(p.nombre||'').toLowerCase()===n.toLowerCase()));
-  const est=ps.map(papelEstado),nv=est.filter(e=>e.k==='vencido').length,npx=est.filter(e=>e.k==='pronto').length,nok=est.filter(e=>e.k==='ok').length;
-  const head=ps.length?`<div class="vhead" style="--sc:var(--c-papeles)"><div class="vh-t"><span class="eyebrow">Próximo vencimiento</span><span class="disp vh-n" style="font-size:clamp(26px,6vw,40px)">${esc(ps[0].nombre)}</span><span class="vh-s">${esc(est[0].t)}</span></div><div class="kpis" style="flex:1;min-width:240px">${kpi('Vencidos',nv,nv?'neg':'')}${kpi('Por vencer',npx)}${kpi('Al día',nok,'pos')}</div></div>`:'';
-  return`${exBanner()}${head}<div class="toolbar"><p class="muted small" style="flex:1;min-width:200px">Documentos, seguros y habilitaciones con fecha de vencimiento. Te avisa con la anticipación que elijas.</p><button class="btn pri" data-new="papel">${ic('plus',15)}Agregar</button></div>
-  <article class="card">${ps.length?`<ul class="list">${ps.map(p=>{const e=papelEstado(p);return`<li class="row fij"><button class="rb" data-edit="papel" data-id="${p.id}"><span class="rt">${esc(p.nombre)}</span><span class="rm"><span>${esc(p.cat||'')}</span>${p.nota?`<span>${esc(p.nota)}</span>`:''}${docsDe('papeles',p.id).length?`<span style="display:inline-flex;gap:3px;align-items:center">${ic('clip',12)}${docsDe('papeles',p.id).length}</span>`:''}</span></button><span class="acts"><span class="pill ${e.k}">${e.t}</span></span></li>`}).join('')}</ul>`:emptyB('Todavía no cargaste ningún vencimiento.','Agregar el primero','papel')}</article>
-  ${falta.length?`<article class="card"><header class="ch"><h3>Sugeridos</h3></header><p class="muted small">Tocá uno, poné la fecha y listo.</p><div class="chips">${falta.map(([n,c,a])=>`<button class="chip" data-new="papel" data-nombre="${esc(n)}" data-cat="${esc(c)}" data-avisar="${a}">${ic('plus',13)}${esc(n)}</button>`).join('')}</div></article>`:''}`;
+  const est=conV.map(papelEstado),nv=est.filter(e=>e.k==='vencido').length,npx=est.filter(e=>e.k==='pronto').length,nok=est.filter(e=>e.k==='ok').length;
+  const head=conV.length?`<div class="vhead" style="--sc:var(--c-papeles)"><div class="vh-t"><span class="eyebrow">Próximo vencimiento</span><span class="disp vh-n" style="font-size:clamp(26px,6vw,40px)">${esc(conV[0].nombre)}</span><span class="vh-s">${esc(est[0].t)}</span></div><div class="kpis" style="flex:1;min-width:240px">${kpi('Vencidos',nv,nv?'neg':'')}${kpi('Por vencer',npx)}${kpi('Al día',nok,'pos')}</div></div>`:'';
+  const card=p=>{const ds=docsDe('papeles',p.id),im=ds.find(a=>/^image/.test(a.tipo||'')),e=papelEstado(p);
+    return`<button class="pcard" data-edit="papel" data-id="${p.id}"><span class="pcov">${im?`<img data-key="${esc(im.key)}" alt="">`:`<span class="pcico">${ic('idcard',30)}<small>${FILES?'Tocá para agregar la foto':'Sin foto'}</small></span>`}${ds.length?`<span class="pcnt">${ic('clip',11)}${ds.length}</span>`:''}</span><span class="pinf"><b>${esc(p.nombre)}</b><span class="pill ${e.k}">${esc(e.t)}</span>${p.nota?`<small class="muted">${esc(p.nota)}</small>`:''}</span></button>`};
+  return`${exBanner()}${head}<div class="toolbar"><p class="muted small" style="flex:1;min-width:200px">Tus documentos con foto (DNI, licencia, pasaporte…) siempre a mano. Si vencen, te avisa antes.</p><button class="btn pri" data-new="papel">${ic('plus',15)}Agregar documento</button></div>
+  ${ps.length?`<div class="pgrid">${ps.map(card).join('')}</div>`:`<article class="card">${emptyB('Todavía no guardaste ningún documento.','Agregar el primero','papel')}</article>`}
+  ${falta.length?`<article class="card"><header class="ch"><h3>Sugeridos</h3></header><p class="muted small">Tocá uno, sacale la foto y listo.</p><div class="chips">${falta.map(([n,c,a])=>`<button class="chip" data-new="papel" data-nombre="${esc(n)}" data-cat="${esc(c)}" data-avisar="${a}">${ic('plus',13)}${esc(n)}</button>`).join('')}</div></article>`:''}`;
 };
 
 /* Auto */
@@ -2261,13 +2277,13 @@ const FORM={
   ${ri?`<div class="two">${fld('Neto gravado',`<input class="inp big" id="f-neto" inputmode="decimal" value="${x.neto?nf.format(x.neto):''}">`)}${fld('Alícuota IVA',`<select class="inp" id="f-alic">${['21','10.5','27','0'].map(a=>`<option value="${a}" ${String(x.alic??'21')===a?'selected':''}>${a.replace('.',',')} %</option>`).join('')}</select>`)}</div><p class="hint" id="f-calc"></p>`
   :fld('Importe total',`<input class="inp big" id="f-total" inputmode="decimal" value="${x.total?nf.format(x.total):''}">`)}
   ${x.id?'':`<label class="ckl" id="f-ming-w"><input type="checkbox" id="f-ming" checked> Cargar también como ingreso en Plata</label>`}`},
- papel:x=>`<h2>${x.id?'Editar vencimiento':'Nuevo vencimiento'}</h2>
-  ${fld('Qué es',`<input class="inp" id="f-nombre" value="${esc(x.nombre||'')}" placeholder="Ej: Pasaporte, VTV, matrícula" autofocus>`)}
-  <div class="two">${fld('Vence el',`<input class="inp" type="date" id="f-vence" value="${esc(x.vence||'')}">`)}${fld('Avisarme',`<select class="inp" id="f-avisar">${[[7,'1 semana antes'],[15,'15 días antes'],[30,'1 mes antes'],[60,'2 meses antes'],[90,'3 meses antes']].map(([v,l])=>`<option value="${v}" ${+(x.avisar||30)===v?'selected':''}>${l}</option>`).join('')}</select>`)}</div>
-  ${fld('Grupo',`<select class="inp" id="f-pcat">${opts(['Personal','Auto','Trabajo','Hogar','Otro'],x.cat||'Personal')}</select>`)}
-  ${fld('Notas',`<input class="inp" id="f-pnota" value="${esc(x.nota||'')}" placeholder="Número, dónde se renueva…">`)}
-  ${x.id&&x.vence?`<a class="btn sm" style="align-self:flex-start" href="${esc(gcal('Vence: '+x.nombre,addDays(x.vence,-(+x.avisar||30)),'09:00','',''))}" target="_blank" rel="noopener">${ic('ext',15)}Recordatorio en Google Calendar</a>`:''}
-  ${x.id?`<div><h4 class="sub" style="margin-bottom:8px">Fotos y archivos</h4>${docsBlock('papeles',x.id)}</div>`:'<p class="hint">Guardalo y después tocalo para agregarle la foto o el PDF.</p>'}`,
+ papel:x=>{const sv=x.id?!x.vence:x.avisar===0;return`<h2>${x.id?esc(x.nombre||'Documento'):'Nuevo documento'}</h2>
+  ${fld('Qué es',`<input class="inp" id="f-nombre" value="${esc(x.nombre||'')}" placeholder="Ej: DNI, licencia de conducir, pasaporte" ${x.id?'':'autofocus'}>`)}
+  ${x.id?`<div><h4 class="sub" style="margin-bottom:8px">Fotos y archivos</h4>${docsBlock('papeles',x.id)}</div>`:FILES?`<label class="pfile"><input type="file" id="f-pfiles" accept="image/*,application/pdf" multiple>${ic('plus',20)}<span id="f-pfiles-l">Agregar fotos (frente y dorso) o PDF</span></label><p class="hint">Podés sacar la foto en el momento o elegir varias de la galería. Si elegís dos, se guardan como frente y dorso.</p>`:''}
+  <label class="ckl"><input type="checkbox" id="f-pvn" ${sv?'':'checked'}> Tiene vencimiento</label>
+  <div class="two" id="f-pvn-w" ${sv?'hidden':''}>${fld('Vence el',`<input class="inp" type="date" id="f-vence" value="${esc(x.vence||'')}">`)}${fld('Avisarme',`<select class="inp" id="f-avisar">${[[7,'1 semana antes'],[15,'15 días antes'],[30,'1 mes antes'],[60,'2 meses antes'],[90,'3 meses antes']].map(([v,l])=>`<option value="${v}" ${+(x.avisar||30)===v?'selected':''}>${l}</option>`).join('')}</select>`)}</div>
+  <div class="two">${fld('Grupo',`<select class="inp" id="f-pcat">${opts(['Personal','Auto','Trabajo','Hogar','Otro'],x.cat||'Personal')}</select>`)}${fld('Notas',`<input class="inp" id="f-pnota" value="${esc(x.nota||'')}" placeholder="Número, trámite, dónde se renueva…">`)}</div>
+  ${x.id&&x.vence?`<a class="btn sm" style="align-self:flex-start" href="${esc(gcal('Vence: '+x.nombre,addDays(x.vence,-(+x.avisar||30)),'09:00','',''))}" target="_blank" rel="noopener">${ic('ext',15)}Recordatorio en Google Calendar</a>`:''}`},
  archivo:x=>{const nuevo=!x.id,img=/^image/.test(x.tipo||'');const sug=(x.ref&&x.ref.col==='vehiculos')?['Seguro','Cédula verde','Cédula azul','Título','VTV','Patente','Otro']:['Frente','Dorso','Comprobante','Otro'];
   return`<h2>${nuevo?'Agregar documento':esc(x.nombre||'Documento')}</h2>
   ${nuevo?`<label class="fld"><span>Foto o PDF</span><input class="inp" type="file" id="f-file" accept="image/*,application/pdf"></label><p class="hint">En el teléfono podés sacar la foto en el momento o elegirla de la galería. Las fotos se achican solas para que no pesen.</p>`
@@ -2454,8 +2470,16 @@ async function submitSheet(form){
     else{total=num('f-total');if(!(total>0))return ferr('Ingresá el importe de la factura.');neto=total;iva=0}
     data={...base,tipo,fecha:v('f-fecha')||HOY(),numero:v('f-num'),cliente:v('f-cli'),neto,iva,alic,total};
     if(!it){closeSheet();if(await crearFactura(data,form.querySelector('#f-ming')?.checked))toast('Factura guardada');return}}
-  else if(kind==='papel'){if(!v('f-nombre'))return ferr('Poné qué vence.');if(!v('f-vence'))return ferr('Elegí la fecha de vencimiento.');
-    data={...base,nombre:v('f-nombre'),vence:v('f-vence'),avisar:+v('f-avisar')||30,cat:v('f-pcat'),nota:v('f-pnota')}}
+  else if(kind==='papel'){const conV=!!form.querySelector('#f-pvn')?.checked;if(!v('f-nombre'))return ferr('Poné qué documento es.');if(conV&&!v('f-vence'))return ferr('Elegí la fecha de vencimiento, o destildá "Tiene vencimiento".');
+    data={...base,nombre:v('f-nombre'),vence:conV?v('f-vence'):null,avisar:+v('f-avisar')||30,cat:v('f-pcat'),nota:v('f-pnota')};
+    const fs=[...(((form.querySelector('#f-pfiles')||{}).files)||[])];
+    if(fs.length){if(!FILES)return ferr('En esta pantalla no se pueden subir fotos.');if(!navigator.onLine)return ferr('Para subir las fotos necesitás internet.');
+      const btn=form.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Subiendo…';
+      if(!await put('papeles',id,data)){btn.disabled=false;btn.textContent='Guardar';return ferr('No se pudo guardar. Probá de nuevo.')}
+      let ok=0;for(let i=0;i<fs.length;i++){const f=fs[i];try{const pr=await prepararArchivo(f);if(pr.blob.size>20*1024*1024)continue;const up=await FILES.upload(pr.blob,pr.type,pr.ext);
+        const nom=pr.type==='application/pdf'?'PDF':fs.length===2?(i?'Dorso':'Frente'):fs.length>2?'Foto '+(i+1):'Foto';
+        if(await put('archivos',newId('archivos'),{nombre:nom,tipo:pr.type,key:up.key,store:FILES.store,size:pr.blob.size,archivo:f.name||'',ref:{col:'papeles',id},vence:null,avisar:30,nota:'',creado:Date.now()}))ok++}catch(e){}}
+      closeSheet();toast(ok===fs.length?`${data.nombre} guardado con ${ok===1?'1 foto':ok+' fotos'}`:`${data.nombre} guardado, pero ${fs.length-ok} de ${fs.length} archivos no se pudieron subir`);return}}
   else if(kind==='vehiculo'){if(!v('f-vnom'))return ferr('Poné un nombre para el auto.');const k=Math.round(num('f-vkm'))||0;
     data={...base,nombre:v('f-vnom'),patente:v('f-pat').toUpperCase(),km:k,kmFecha:k?HOY():(base.kmFecha||null)}}
   else if(kind==='servicio'){const vid=v('f-veh');const veh=S.vehiculos.find(x=>x.id===vid);if(!veh)return ferr('Elegí el auto.');
@@ -2664,7 +2688,7 @@ document.addEventListener('change',e=>{const t=e.target,id=t.id;
   else if(t.name==='f-kdir')canjeSync();else if(id==='f-kcu'||id==='f-kcp')canjeCalc();
   else if(id==='f-cuotas')movSync();
   else if(id==='f-mon'||id==='f-mondest'){movSync();convCalc();fijoSync()}
-  else if(id==='f-frec'||id==='f-deb'||id==='f-pes')fijoSync();
+  else if(id==='f-frec'||id==='f-deb'||id==='f-pes')fijoSync();else if(id==='f-pvn'){const w=$('#f-pvn-w');if(w)w.hidden=!t.checked}else if(id==='f-pfiles'){const n=(t.files||[]).length,l=$('#f-pfiles-l');if(l)l.textContent=n?(n===1?'1 archivo elegido':n===2?'2 fotos elegidas: frente y dorso':n+' archivos elegidos')+' · tocá para cambiar':'Agregar fotos (frente y dorso) o PDF';t.parentElement.classList.toggle('on',!!n)}
   else if(id==='f-hfrec')habSync();
   else if(id==='f-pde'||id==='f-pa')paseSync();
   else if(t.dataset&&t.dataset.recat){const x=S.movs.find(y=>y.id===t.dataset.recat);if(x){const nueva=t.value,P={...S.sheet.preset};put('movs',x.id,{...strip(x),categoria:nueva}).then(ok=>{if(ok){toast(`Movido a ${nueva}`);if(S.sheet&&S.sheet.kind==='catdet')openSheet('catdet',null,P)}})}}
