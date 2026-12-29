@@ -1162,7 +1162,7 @@ function evRow(e){
 }
 function movRow(x){
   if(x.tipo==='reparto'&&x.canje){const u=x.dir==='p';return`<li class="row mov"><button class="rb" data-edit="canje" data-id="${x.id}"><span class="cico" style="--cc:#F59E0B">${ic('swap',16)}</span>
-  <span class="txt"><span class="rt">${esc(x.desc||'Intercambio con obra')}</span><span class="rm"><span>${u?`Diste ${money0(x.ars)} a obra`:`Diste ${usd0(x.usd)} a obra`}</span><span>${u?`te llevaste ${usd0(x.usd)}`:`te llevaste ${money0(x.ars)}`}</span>${+x.tc?`<span>a ${money0(+x.tc)}</span>`:''}</span></span><span class="amt muted">${ic('swap',15)}</span></button></li>`}
+  <span class="txt"><span class="rt">${esc(x.desc||'Intercambio con obra')}</span><span class="rm"><span>${u?`Diste ${money0(x.ars)} a obra`:`Diste ${usd0(x.usd)} a obra`}</span><span>${u?`te llevaste ${usd0(x.usd)}`:`te llevaste ${money0(x.ars)}`}${x.transf&&S.movs.find(m=>m.id===x.transf)?` → ${esc(S.movs.find(m=>m.id===x.transf).destino)}`:''}</span>${+x.tc?`<span>a ${money0(+x.tc)}</span>`:''}</span></span><span class="amt muted">${ic('swap',15)}</span></button></li>`}
   if(x.tipo==='reparto'){const f=(v,mo)=>mo==='USD'?usd0(v):money0(v);return`<li class="row mov"><button class="rb" data-edit="reparto" data-id="${x.id}"><span class="cico" style="--cc:#F59E0B">${ic('swap',16)}</span>
   <span class="txt"><span class="rt">${esc(x.desc||'Reparto obra / personal')}</span><span class="rm">${(x.cambios||[]).map(c=>`<span>${esc(c.cuenta)}: obra ${+c.obra>0?'+':''}${f(+c.obra,c.moneda)}</span>`).join('')}</span></span><span class="amt muted">${ic('swap',15)}</span></button></li>`}
   if(x.pase)return`<li class="row mov"><button class="rb" data-edit="pase" data-id="${x.id}"><span class="cico" style="--cc:var(--c-plata)">${ic('swap',16)}</span>
@@ -2159,18 +2159,22 @@ const FORM={
   <button data-new="factura" style="--sc:var(--c-impuestos)">${ic('receipt',22)}Factura</button><button data-new="fijo" style="--sc:var(--neg)">${ic('rep',22)}Pago fijo</button>
   <button data-new="papel" style="--sc:var(--c-papeles)">${ic('idcard',22)}Vencimiento</button><button data-new="servicio" style="--sc:var(--c-auto)">${ic('car',22)}Service</button>
   <button data-new="clave" style="--sc:var(--c-claves)">${ic('key',22)}Clave</button></div>`,
- canje:x=>{const C=S.cfg.cuentas.filter(c=>!esTarjeta(c)),co=cuentaObra()||C.find(esEfe)||C[0],dp=x.dir==='p';
-  const cu=x.id?((x.cambios||[]).find(c=>c.moneda==='USD')||{}).cuenta:(x.cu||co),cp=x.id?((x.cambios||[]).find(c=>(c.moneda||'ARS')==='ARS')||{}).cuenta:(x.cp||co);
-  return`<h2>${x.id?'Editar intercambio':'Transferir'}</h2>${x.id?'':trSeg('fondo')}
-  <p class="hint">Cambia de quién es la plata, sin cambiar dólares ni moverla de lugar: le das a obra una moneda y te quedás con la otra. No cuenta como ingreso ni como gasto.</p>
+ canje:x=>{const C=S.cfg.cuentas.filter(c=>!esTarjeta(c)),sp=ctasSoloPers(),co=cuentaObra()||C.find(esEfe)||C[0],dp=x.dir==='p';
+  const F=fondoSaldos(),g=(fz,c,mo)=>((((F[fz]||{}).ctas||{})[c]||{})[mo])||0,mejor=(fz,mo,L)=>L.slice().sort((a,b)=>g(fz,b,mo)-g(fz,a,mo))[0];
+  const CO=C.filter(c=>!sp.includes(c));
+  const cDar=x.id?((x.cambios||[]).find(c=>c.obra>0)||{}).cuenta:(x.cdar||null),cObra=x.id?((x.cambios||[]).find(c=>c.obra<0)||{}).cuenta:(x.cobra||null);
+  const tr=x.transf?S.movs.find(m=>m.id===x.transf):null,dest=tr?tr.destino:(cObra||co);
+  const op=(L,sel,id)=>`<select class="inp" id="${id}">${opts(L,sel)}</select>`;
+  return`<h2>${x.id?'Editar intercambio':'Transferir'}</h2>${x.id?'':trSeg('fondo')+`<div class="seg"><label><input type="radio" name="f-pmodo" value="pase"><span>Pasar plata</span></label><label><input type="radio" name="f-pmodo" value="canje" checked><span>Dólares ↔ pesos</span></label></div>`}
+  <p class="hint">Le das a obra una moneda y te llevás la otra, sin ir a cambiar. No cuenta como ingreso ni como gasto.</p>
   <div class="seg"><label><input type="radio" name="f-kdir" value="u" ${dp?'':'checked'}><span>Le doy dólares</span></label><label><input type="radio" name="f-kdir" value="p" ${dp?'checked':''}><span>Le doy pesos</span></label></div>
   <div class="two">${fld('Dólares',`<input class="inp big" id="f-ku" inputmode="decimal" placeholder="0" value="${x.usd?nf.format(x.usd):''}" autofocus>`)}${fld('Cotización',`<input class="inp big" id="f-ktc" inputmode="decimal" placeholder="Ej: 1.450" value="${x.tc?nf.format(x.tc):''}">`)}</div>
   <div class="chips" id="f-kchips"></div>
   ${fld('Pesos',`<input class="inp big" id="f-kp" inputmode="decimal" placeholder="0" value="${x.ars?nf.format(x.ars):''}">`)}
-  <div class="two">${fld('Dólares en',`<select class="inp" id="f-kcu">${opts(C,cu||co)}</select>`)}${fld('Pesos en',`<select class="inp" id="f-kcp">${opts(C,cp||co)}</select>`)}</div>
+  <div class="two">${fld('<span id="f-kdar-l">Tus dólares están en</span>',op(C,cDar||mejor(FMIO,dp?'ARS':'USD',C),'f-kdar'))}${fld('<span id="f-kobra-l">Los pesos de obra están en</span>',op(CO.length?CO:C,cObra||mejor(FOBRA,dp?'USD':'ARS',CO.length?CO:C)||co,'f-kobra'))}</div>
+  ${fld('<span id="f-kdest-l">Los pesos que te llevás, ¿dónde los querés?</span>',op(C,dest,'f-kdest'))}
   <div class="ajbox" id="f-kh"></div>
-  <div class="two">${fld('Descripción (opcional)',`<input class="inp" id="f-kdesc" value="${esc(x.desc||'')}" placeholder="Ej: Mis dólares a obra, pesos para mí">`)}${fld('Fecha',`<input class="inp" type="date" id="f-kfecha" value="${esc(x.fecha||HOY())}">`)}</div>
-  ${x.id?'':`<label class="ckl"><input type="checkbox" id="f-kcanje" checked> A cambio me llevo la otra moneda (destildalo para pasar plata sin intercambio)</label>`}`},
+  <div class="two">${fld('Descripción (opcional)',`<input class="inp" id="f-kdesc" value="${esc(x.desc||'')}" placeholder="Ej: Mis dólares a obra, pesos para mí">`)}${fld('Fecha',`<input class="inp" type="date" id="f-kfecha" value="${esc(x.fecha||HOY())}">`)}</div>`},
  reparto:x=>{const f=(v,mo)=>mo==='USD'?usd0(v):money0(v);return`<h2>Reparto obra / personal</h2><p class="hint">Un solo movimiento que cambió de quién es la plata en cada cuenta, sin mover plata. Si lo borrás, todo vuelve a como estaba.</p><ul class="list">${(x.cambios||[]).map(c=>`<li class="row"><span class="rt" style="flex:1">${esc(c.cuenta)}</span><span class="small">Obra ${+c.obra>0?'+':''}${f(+c.obra,c.moneda)} · Personal ${-c.obra>0?'+':''}${f(-c.obra,c.moneda)}</span></li>`).join('')}</ul><p class="muted small">${fechaDM(x.fecha||HOY())}</p>`},
  catdet:()=>{const P=S.sheet.preset||{},cs=String(P.c||'').split('|').filter(Boolean),m=P.m||HOY().slice(0,7),varias=cs.length>1;
   const L=movsMes(m).filter(x=>x.tipo==='gasto'&&cs.includes(x.categoria||'Otros')).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
@@ -2220,12 +2224,12 @@ const FORM={
   <p class="hint" id="f-uh"></p>
   <div class="two">${fld('Se pagó con',`<select class="inp" id="f-ucta">${opts(S.cfg.cuentas,f.cuenta||S.cfg.cuentas[0])}</select>`)}${fld('Fecha',`<input class="inp" type="date" id="f-ufecha" value="${esc(p.m===HOY().slice(0,7)?HOY():fijoDue(f,p.m))}">`)}</div>`},
  pase:x=>{const desde=fk(x.fondo),hacia=x.fondoDest?fk(x.fondoDest):(desde===FMIO?FOBRA:FMIO),ret=desde===FOBRA&&hacia===FMIO;
-  return`<h2>${x.id?'Editar pase de plata':'Transferir'}</h2>${x.id?'':trSeg('fondo')}
+  return`<h2>${x.id?'Editar pase de plata':'Transferir'}</h2>${x.id?'':trSeg('fondo')+`<div class="seg"><label><input type="radio" name="f-pmodo" value="pase" checked><span>Pasar plata</span></label><label><input type="radio" name="f-pmodo" value="canje"><span>Dólares ↔ pesos</span></label></div>`}
   <p class="hint">Cambia de quién es la plata sin moverla de cuenta. ${ret?'Usalo cuando te quedás con plata de obra como ganancia.':'Usalo para marcar que una parte de lo que tenés en una cuenta es de obra.'}</p>
   <div class="two">${fld('De',`<select class="inp" id="f-pde"><option value="${FMIO}" ${desde===FMIO?'selected':''}>Personal</option><option value="${FOBRA}" ${desde===FOBRA?'selected':''}>Obra</option></select>`)}${fld('Para',`<select class="inp" id="f-pa"><option value="${FMIO}" ${hacia===FMIO?'selected':''}>Personal</option><option value="${FOBRA}" ${hacia===FOBRA?'selected':''}>Obra</option></select>`)}</div>
   <div class="two">${fld('Monto',`<input class="inp big" id="f-pmonto" inputmode="decimal" placeholder="0" value="${x.monto?nf.format(x.monto):''}" autofocus>`)}${fld('Moneda',`<select class="inp" id="f-pmon">${opts(['ARS','USD'],x.moneda||'ARS')}</select>`)}</div>
   ${fld('Dónde está la plata',`<select class="inp" id="f-pcta">${opts(S.cfg.cuentas,x.cuenta||cuentaPago())}</select>`)}
-  ${x.id?'':`<label class="ckl"><input type="checkbox" id="f-pcanje"> A cambio me llevo la otra moneda (ej: le doy dólares a obra y me quedo con pesos)</label>`}
+
   <label class="ckl" id="f-pgan-w"><input type="checkbox" id="f-pgan" ${x.id?(x.ganancia?'checked':''):'checked'}> Es ganancia mía: cuenta como ingreso en mi resumen</label>
   <p class="hint" id="f-pgan-h">Destildalo si es plata tuya que habías puesto en la obra y estás recuperando.</p>
   <div class="two">${fld('Descripción (opcional)',`<input class="inp" id="f-pdesc" value="${esc(x.desc||'')}" placeholder="${ret?'Ej: Ganancia obra Pérez':'Ej: Plata de obra en el banco'}">`)}${fld('Fecha',`<input class="inp" type="date" id="f-pfecha" value="${esc(x.fecha||HOY())}">`)}</div>`},
@@ -2366,12 +2370,17 @@ const v0=i=>(document.getElementById(i)||{}).value||'';
 function canjeCalc(desde){const u=$('#f-ku'),t=$('#f-ktc'),p=$('#f-kp');if(!u||!t||!p)return;let uv=parseMonto(u.value)||0,tv=parseMonto(t.value)||0,pv=parseMonto(p.value)||0;
   if(desde==='p'){if(uv>0&&pv>0){tv=Math.round(pv/uv*100)/100;t.value=nf.format(tv)}else if(tv>0&&pv>0){uv=Math.round(pv/tv*100)/100;u.value=nf.format(uv)}}
   else if(uv>0&&tv>0){pv=Math.round(uv*tv);p.value=nf.format(pv)}
-  const h=$('#f-kh');if(!h)return;const dp=((document.querySelector('[name=f-kdir]:checked')||{}).value||'u')==='p',cu=($('#f-kcu')||{}).value,cp=($('#f-kcp')||{}).value,F=fondoSaldos();
-  const g=(fz,c,mo)=>((((F[fz]||{}).ctas||{})[c]||{})[mo])||0;
-  const yoU=g(FMIO,cu,'USD'),obP=g(FOBRA,cp,'ARS'),yoP=g(FMIO,cp,'ARS'),obU=g(FOBRA,cu,'USD');
-  const da=dp?[yoP,'ARS',cp,pv,obU,'USD',cu,uv]:[yoU,'USD',cu,uv,obP,'ARS',cp,pv];
-  const [tengo,m1,c1,v1,tiene,m2,c2,v2]=da,falta1=v1>tengo+0.5,falta2=v2>tiene+0.5;
-  h.innerHTML=`<p><b>Cómo queda</b></p><ul class="ajl"><li>Vos le das a obra <b>${money(v1,m1)}</b>${c1!==c2?` (en ${esc(c1)})`:''} y te quedan ${money(tengo-v1,m1)}${falta1?' <b class="neg">— no te alcanza</b>':''}</li><li>Obra te da <b>${money(v2,m2)}</b>${c1!==c2?` (en ${esc(c2)})`:''} y le quedan ${money(tiene-v2,m2)}${falta2?' <b class="neg">— obra no tiene tanto</b>':''}</li></ul><p class="small">${esEfe(c1)||esEfe(c2)?`En efectivo: ${dp?'los pesos van a lo de obra y los dólares a lo tuyo':'los dólares van a lo de obra y los pesos a lo tuyo'}. `:''}En cuentas digitales no tenés que pasar nada.</p>`}
+  const dp=((document.querySelector('[name=f-kdir]:checked')||{}).value||'u')==='p',md=dp?'ARS':'USD',mt=dp?'USD':'ARS',vd=dp?pv:uv,vt=dp?uv:pv;
+  const nd=dp?'pesos':'dólares',nt=dp?'dólares':'pesos';
+  const L=(i,tx)=>{const e=$('#'+i);if(e)e.textContent=tx};L('f-kdar-l',`Tus ${nd} están en`);L('f-kobra-l',`Los ${nt} de obra están en`);L('f-kdest-l',`Los ${nt} que te llevás, ¿dónde los querés?`);
+  const h=$('#f-kh');if(!h)return;const cd=v0('f-kdar'),cob=v0('f-kobra'),dest=v0('f-kdest')||cob,F=fondoSaldos();
+  const g=(fz,c,mo)=>((((F[fz]||{}).ctas||{})[c]||{})[mo])||0,tengo=g(FMIO,cd,md),tiene=g(FOBRA,cob,mt);
+  const li=[`<li>Le das a obra <b>${money(vd,md)}</b> de lo tuyo en ${esc(cd)}${vd>tengo+0.5?` <b class="neg">— ahí tenés ${money(tengo,md)}</b>`:''}</li>`,
+    `<li>Obra te da <b>${money(vt,mt)}</b> de lo suyo en ${esc(cob)}${vt>tiene+0.5?` <b class="neg">— obra tiene ${money(tiene,mt)} ahí</b>`:''}</li>`];
+  if(dest!==cob&&vt)li.push(`<li>Además se carga una <b>transferencia de ${money(vt,mt)}</b> de ${esc(cob)} a ${esc(dest)}: la plata pasa de verdad.</li>`);
+  const fis=[];if(esEfe(cd)||esEfe(cob)){if(cd===cob)fis.push(`en el efectivo, ${money(vd,md)} pasan a lo de obra y ${money(vt,mt)} a lo tuyo`);else{if(esEfe(cd))fis.push(`separá ${money(vd,md)} de tu efectivo para obra`);if(esEfe(cob))fis.push(`agarrá ${money(vt,mt)} del efectivo de obra`)}}
+  if(dest!==cob)fis.push(`${esEfe(cob)?'depositá':'pasá'} ${money(vt,mt)} a ${esc(dest)}`);
+  h.innerHTML=`<p><b>Cómo queda</b></p><ul class="ajl">${li.join('')}</ul>${fis.length?`<p class="small"><b>Qué tenés que hacer:</b> ${fis.join(' y ')}.</p>`:'<p class="small">No tenés que mover nada.</p>'}`}
 function cambioSync(){const dirV=((document.querySelector('[name=f-xdir]:checked')||{}).value||'v')==='v';const l1=$('#f-xm-l'),l2=$('#f-xr-l'),ch=$('#f-xchips');if(!l1)return;
   l1.textContent=dirV?'Dólares que cambiás':'Pesos que cambiás';l2.textContent=dirV?'Pesos que recibís':'Dólares que recibís';
   const lado=dirV?'compra':'venta';
@@ -2424,10 +2433,14 @@ async function submitSheet(form){
     if(await crearPase(o))toast(gan?`Retiraste ${money(monto,o.moneda)} de ganancia`:`Pasaste ${money(monto,o.moneda)} de ${fondoN(de).toLowerCase()} a ${fondoN(pa).toLowerCase()}`);return}
   if(kind==='canje'){const dp=((form.querySelector('[name=f-kdir]:checked')||{}).value||'u')==='p',u=num('f-ku'),p=num('f-kp');let tc=num('f-ktc');
     if(!(u>0))return ferr('Poné cuántos dólares.');if(!(p>0))return ferr('Poné la cotización o cuántos pesos.');if(!(tc>0))tc=p/u;
-    const cu=v('f-kcu'),cp=v('f-kcp'),sg=dp?-1:1;
-    const d={tipo:'reparto',canje:true,dir:dp?'p':'u',usd:u,ars:p,tc:Math.round(tc*100)/100,fecha:v('f-kfecha')||HOY(),desc:v('f-kdesc'),cambios:[{cuenta:cu,moneda:'USD',obra:sg*u},{cuenta:cp,moneda:'ARS',obra:-sg*p}]};
-    closeSheet();const b=it?strip(it):{creado:Date.now()};Object.assign(b,d);
-    if(await put('movs',it?it.id:newId('movs'),b))toast(dp?`Listo: obra tiene ${money0(p)} más y vos ${usd0(u)} más`:`Listo: obra tiene ${usd0(u)} más y vos ${money0(p)} más`);return}
+    const md=dp?'ARS':'USD',mt=dp?'USD':'ARS',vd=dp?p:u,vt=dp?u:p,cd=v('f-kdar'),cob=v('f-kobra'),dest=v('f-kdest')||cob,fe=v('f-kfecha')||HOY();
+    const d={tipo:'reparto',canje:true,dir:dp?'p':'u',usd:u,ars:p,tc:Math.round(tc*100)/100,fecha:fe,desc:v('f-kdesc'),cambios:[{cuenta:cd,moneda:md,obra:vd},{cuenta:cob,moneda:mt,obra:-vt}]};
+    closeSheet();const cid=it?it.id:newId('movs'),b=it?strip(it):{creado:Date.now()};Object.assign(b,d);
+    let tid=b.transf&&S.movs.some(m=>m.id===b.transf)?b.transf:null;
+    if(dest!==cob){tid=tid||newId('movs');const old=S.movs.find(m=>m.id===tid);
+      await put('movs',tid,{...(old?strip(old):{creado:Date.now()}),tipo:'transf',monto:vt,moneda:mt,cuenta:cob,destino:dest,montoDest:vt,monedaDest:mt,fecha:fe,desc:'Del intercambio con obra',canjeDe:cid});b.transf=tid}
+    else{if(tid)await del('movs',tid);delete b.transf}
+    if(await put('movs',cid,b))toast(`Listo: obra tiene ${money(vd,md)} más y vos ${money(vt,mt)} más${dest!==cob?` en ${dest}`:''}`);return}
   if(kind==='cambio'){const dirV=((form.querySelector('[name=f-xdir]:checked')||{}).value||'v')==='v',m=num('f-xm'),r=num('f-xr');let tc=num('f-xtc');
     if(!(m>0))return ferr(dirV?'Poné cuántos dólares cambiás.':'Poné cuántos pesos cambiás.');if(!(r>0))return ferr('Poné la cotización o cuánto recibís.');
     if(!(tc>0))tc=dirV?r/m:m/r;
@@ -2639,10 +2652,11 @@ function act(a,t){
     const {kind,it,preset}=S.sheet;closeSheet();
     if(kind==='clave'){if(!VK)return;VI=(VI||[]).filter(x=>x.id!==it.id);render();vSave().then(ok=>ok&&toast('Clave borrada'));return}
     if(kind==='tarjeta'){const tj={...S.cfg.tarjetas};delete tj[preset.nombre];S.cfg.tarjetas=tj;putCfg().then(()=>{toast('Tarjeta quitada');render()});return}
-    if(kind==='mov'||kind==='ajmov'||kind==='pase'||kind==='reparto'||kind==='canje'||kind==='cambio'){const bk=strip(it),fj=it.fijo?S.fijos.find(f=>f.id===it.fijo):null;
+    if(kind==='mov'||kind==='ajmov'||kind==='pase'||kind==='reparto'||kind==='canje'||kind==='cambio'){const bk=strip(it),fj=it.fijo?S.fijos.find(f=>f.id===it.fijo):null,tx=it.canje&&it.transf?S.movs.find(m=>m.id===it.transf):null,bkt=tx?strip(tx):null;
+      if(tx)del('movs',tx.id);
       del('movs',it.id).then(async()=>{let ymFj=null;
         if(fj){ymFj=Object.keys(fj.pagados||{}).find(k=>fj.pagados[k]===it.id)||null;if(ymFj){const b=strip(fj);const pg={...(fj.pagados||{})};delete pg[ymFj];b.pagados=pg;await put('fijos',fj.id,b)}}
-        toast('Movimiento borrado',{label:'Deshacer',fn:async()=>{await put('movs',it.id,bk);if(fj&&ymFj){const f2=S.fijos.find(f=>f.id===fj.id);if(f2){const b=strip(f2);b.pagados={...(f2.pagados||{}),[ymFj]:it.id};await put('fijos',f2.id,b)}}toast('Listo, el movimiento volvió')}})});return}
+        toast('Movimiento borrado',{label:'Deshacer',fn:async()=>{await put('movs',it.id,bk);if(bkt)await put('movs',tx.id,bkt);if(fj&&ymFj){const f2=S.fijos.find(f=>f.id===fj.id);if(f2){const b=strip(f2);b.pagados={...(f2.pagados||{}),[ymFj]:it.id};await put('fijos',f2.id,b)}}toast('Listo, el movimiento volvió')}})});return}
     if(kind==='archivo'){borrarArchivo(it).then(()=>toast('Documento borrado'));return}
     if(kind==='papel'||kind==='vehiculo'){const col=COLMAP[kind],ds=S.archivos.filter(a=>a.ref&&a.ref.col===col&&a.ref.id===it.id);
       del(col,it.id).then(async()=>{for(const a of ds)await borrarArchivo(a);toast(ds.length?`Borrado, junto con ${ds.length} documento${ds.length>1?'s':''}`:'Borrado')});return}
@@ -2692,11 +2706,11 @@ document.addEventListener('change',e=>{const t=e.target,id=t.id;
   else if((id==='f-cta'||id==='f-fecha')&&S.sheet&&S.sheet.kind==='mov')movSync();
   else if(t.name==='f-xdir'||id==='f-xcta'||t.name==='f-xfondo')cambioSync();
   else if(t.name==='f-trk')trIr(t.value);
-  else if(id==='f-pcanje'&&t.checked){const de=v0('f-pde'),mo=v0('f-pmon')||'ARS',m=parseMonto(v0('f-pmonto'))||0,c=v0('f-pcta');const yoDoyUsd=(de===FMIO)===(mo==='USD');
+  else if(t.name==='f-pmodo'&&t.value==='canje'){const de=v0('f-pde'),mo=v0('f-pmon')||'ARS',m=parseMonto(v0('f-pmonto'))||0;const yoDoyUsd=(de===FMIO)===(mo==='USD');
     openSheet('canje',null,{dir:!m||yoDoyUsd?'u':'p',usd:mo==='USD'&&m?m:undefined,ars:mo==='ARS'&&m?m:undefined,fecha:v0('f-pfecha')})}
-  else if(id==='f-kcanje'&&!t.checked){const dp=((document.querySelector('[name=f-kdir]:checked')||{}).value||'u')==='p',u=parseMonto(v0('f-ku'))||0,p=parseMonto(v0('f-kp'))||0;
-    openSheet('pase',null,{fondo:FMIO,fondoDest:FOBRA,moneda:dp?'ARS':'USD',monto:(dp?p:u)||undefined,cuenta:dp?v0('f-kcp'):v0('f-kcu'),fecha:v0('f-kfecha')})}
-  else if(t.name==='f-kdir')canjeSync();else if(id==='f-kcu'||id==='f-kcp')canjeCalc();
+  else if(t.name==='f-pmodo'&&t.value==='pase'&&S.sheet&&S.sheet.kind==='canje'){const dp=((document.querySelector('[name=f-kdir]:checked')||{}).value||'u')==='p',u=parseMonto(v0('f-ku'))||0,p=parseMonto(v0('f-kp'))||0;
+    openSheet('pase',null,{fondo:FMIO,fondoDest:FOBRA,moneda:dp?'ARS':'USD',monto:(dp?p:u)||undefined,cuenta:v0('f-kdar'),fecha:v0('f-kfecha')})}
+  else if(t.name==='f-kdir')canjeSync();else if(id==='f-kdar'||id==='f-kobra'||id==='f-kdest')canjeCalc();
   else if(id==='f-cuotas')movSync();
   else if(id==='f-mon'||id==='f-mondest'){movSync();convCalc();fijoSync()}
   else if(id==='f-frec'||id==='f-deb'||id==='f-pes')fijoSync();else if(id==='f-pvn'){const w=$('#f-pvn-w');if(w)w.hidden=!t.checked}else if(id==='f-pfiles'){const n=(t.files||[]).length,l=$('#f-pfiles-l');if(l)l.textContent=n?(n===1?'1 archivo elegido':n===2?'2 fotos elegidas: frente y dorso':n+' archivos elegidos')+' · tocá para cambiar':'Agregar fotos (frente y dorso) o PDF';t.parentElement.classList.toggle('on',!!n)}
